@@ -161,7 +161,7 @@ explainable-anomaly-framework/
 └── README.md                    # This file.
 ```
 
-## 🚀 Getting Started: Installation
+## 4. 🚀 Getting Started: Installation & Usage
 
 You must set up the **Conductor** environment *and* an environment for **each Silo**.
 
@@ -211,7 +211,7 @@ pip install -r external_methods/eace_repo/requirements.txt
 3.  **Analyze:** The framework will run the full experiment, calling each Silo as needed. Your `results/results.csv` file will be populated with the metrics.
 4.  Open `results/analysis.ipynb` (using Jupyter) to load the CSV with Pandas and generate comparison plots.
 
-## 🔌 How to Add a New Method (e.g., "LEFTIST")
+## 5. 🔌 Extending the Framework: How to Add a New Method
 
 This is the key workflow for this project.
 
@@ -242,11 +242,19 @@ This is the key workflow for this project.
       * Add `"leftist"` to the `methods_to_run` list in `config.yaml`.
       * Add a `leftist:` block under `method_params` in `config.yaml` with any parameters its harness needs.
 
-## 🗺️ Roadmap
+## 6. ✅ Testing and Quality Assurance
+
+To ensure the framework is robust and reliable, the following quality assurance measures are planned:
+
+*   **Unit Testing:** Use `pytest` to write unit tests for core components, including the `DataManager`, `Metrics Engine`, and adapter base classes.
+*   **Linting:** Enforce code style and quality using `flake8` on every commit.
+*   **CI/CD:** Automate linting and testing using GitHub Actions to ensure that all changes meet quality standards before being merged.
+
+## 7. 🗺️ Roadmap
 
   * Integrate `MLflow` for more robust experiment tracking (replacing `results.csv`).
   * Add unit tests (`pytest`) for the `Metrics Engine` and `DataManager`.
   * Add adapters for all target methods (EACE, COMTE, LEFTIST, NUN-CF).
   * Add more metrics (e.g., "Plausibility," "Data-Maniold Proximity") to `metrics.py`.
 
-See the **[GitHub Project Board](https://www.google.com/search?q=insert_link_to_your_project_board_here)** for a detailed list of tasks.
+See the project's **GitHub Project Board** for a detailed list of tasks.

@@ -8,7 +8,7 @@ build/
 dist/
 *.egg-info/
 .eggs/
-
+external_methods/eace_repo/venv_eace/
 # Installer logs
 pip-log.txt
 pip-delete-this-directory.txt
