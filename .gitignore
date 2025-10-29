@@ -54,7 +54,7 @@ venv.bak/
 
 # mypy type checker
 .mypy_cache/
-
+.github/
 # Pyre type checker
 .pyre/
 
