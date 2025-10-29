@@ -16,7 +16,7 @@ TMP_OUTPUT_PATH = os.path.join(TMP_PATH, "cfs_out.npy")
 
 
 class EaceAdapter(BaseCounterfactualMethod):
-    
+
     def generate(self, raw_query, n_cfs, **params):
         """
         Generates counterfactuals by calling the EACE Silo as a subprocess.
@@ -32,18 +32,24 @@ class EaceAdapter(BaseCounterfactualMethod):
         command = [
             EACE_PYTHON_PATH,
             EACE_HARNESS_PATH,
-            "--query", TMP_QUERY_PATH,
-            "--model", "data/model.joblib",
-            "--scaler", "data/scaler.joblib",
-            "--x_train", "data/x_train.npy", # <-- ADD THIS LINE
-            "--output", TMP_OUTPUT_PATH,
-            "--n_cfs", str(n_cfs)
+            "--query",
+            TMP_QUERY_PATH,
+            "--model",
+            "data/model.joblib",
+            "--scaler",
+            "data/scaler.joblib",
+            "--x_train",
+            "data/x_train.npy",  # <-- ADD THIS LINE
+            "--output",
+            TMP_OUTPUT_PATH,
+            "--n_cfs",
+            str(n_cfs),
         ]
 
         # Add any extra params from the config (e.g., param1, param2)
         for key, value in params.items():
             command.extend([f"--{key}", str(value)])
-            
+
         print(f"[EaceAdapter]: Running command: {' '.join(command)}")
 
         # 3. Run the subprocess
@@ -54,13 +60,15 @@ class EaceAdapter(BaseCounterfactualMethod):
             if not os.path.exists(EACE_PYTHON_PATH):
                 print(f"FATAL ERROR: EACE Python env not found at '{EACE_PYTHON_PATH}'")
                 print("Please check the 'silo_paths' section in your config.yaml")
-                raise FileNotFoundError(f"Python executable not found: {EACE_PYTHON_PATH}")
-            
+                raise FileNotFoundError(
+                    f"Python executable not found: {EACE_PYTHON_PATH}"
+                )
+
             subprocess.run(
-                command, 
-                check=True, 
-                capture_output=True, # Capture stdout/stderr
-                text=True            # Decode as text
+                command,
+                check=True,
+                capture_output=True,  # Capture stdout/stderr
+                text=True,  # Decode as text
             )
             print("[EaceAdapter]: Harness executed successfully.")
 
@@ -70,7 +78,7 @@ class EaceAdapter(BaseCounterfactualMethod):
             print(e.stdout)
             print("--- Harness STDERR ---")
             print(e.stderr)
-            raise e # Re-raise the exception to stop the experiment
+            raise e  # Re-raise the exception to stop the experiment
 
         # 4. Load the results from the tmp file
         print(f"[EaceAdapter]: Loading results from {TMP_OUTPUT_PATH}")
