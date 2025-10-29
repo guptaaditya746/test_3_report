@@ -1,0 +1,16 @@
+# Core dependencies (add your actual ML and data libs as needed)
+numpy>=1.23.0
+scipy>=1.9.0
+pandas>=1.5.0
+scikit-learn>=1.2.0
+
+# Linting and style checking
+flake8>=6.0.0
+
+# Testing framework
+pytest>=7.0.0
+
+# Optional but recommended utilities
+black>=23.3.0            # Code formatter
+isort>=5.12.0            # Import sorting
+
