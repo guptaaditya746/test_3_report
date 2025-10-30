@@ -40,6 +40,8 @@ class EaceAdapter(BaseCounterfactualMethod):
             "data/scaler.joblib",
             "--x_train",
             "data/x_train.npy",  # <-- ADD THIS LINE
+            "--threshold",
+            str(self.threshold), # Pass the threshold from the conductor
             "--output",
             TMP_OUTPUT_PATH,
             "--n_cfs",
@@ -64,13 +66,21 @@ class EaceAdapter(BaseCounterfactualMethod):
                     f"Python executable not found: {EACE_PYTHON_PATH}"
                 )
 
-            subprocess.run(
+            result = subprocess.run(
                 command,
                 check=True,
                 capture_output=True,  # Capture stdout/stderr
                 text=True,  # Decode as text
             )
             print("[EaceAdapter]: Harness executed successfully.")
+            # --- Always print harness output for debugging ---
+            # This allows us to see the logs from the silo even on success.
+            if result.stdout:
+                print("--- Harness STDOUT ---")
+                print(result.stdout)
+            if result.stderr:
+                print("--- Harness STDERR ---")
+                print(result.stderr)
 
         except subprocess.CalledProcessError as e:
             print(f"[EaceAdapter]: ERROR! The EACE Harness script failed.")

@@ -54,6 +54,9 @@ def main():
         "--x_train", type=str, required=True, help="Path to the raw x_train .npy file"
     )
     parser.add_argument(
+        "--threshold", type=float, required=True, help="Anomaly decision threshold"
+    )
+    parser.add_argument(
         "--output",
         type=str,
         required=True,
@@ -95,6 +98,7 @@ def main():
             log.warning(f"Unexpected argument format: {unknown_params[i]}. Skipping.")
             i += 1
 
+    log.info(f"Received EACE params: {eace_params}")
     log.info("Loading data...")
     # Load all the data passed by the Conductor
     try:
@@ -103,14 +107,11 @@ def main():
         scaler = joblib.load(args.scaler)
         x_train_raw = np.load(args.x_train)  # Load x_train
     except FileNotFoundError as e:
-        log.error(f"ERROR! File not found: {e}")
-        return
+        log.error(f"ERROR! File not found: {e}", exc_info=True)
+        exit(1)
     except Exception as e:
-        log.error(f"ERROR loading files: {e}")
-        return
-
-    # Calculate the threshold needed by EACE's loss function
-    threshold = calculate_threshold(model, scaler, x_train_raw)
+        log.error(f"ERROR loading files: {e}", exc_info=True)
+        exit(1)
 
     log.info(f"Generating {args.n_cfs} counterfactuals...")
 
@@ -121,7 +122,7 @@ def main():
             model=model,
             scaler=scaler,
             x_train_raw=x_train_raw,  # Pass x_train
-            threshold=threshold,  # Pass threshold
+            threshold=args.threshold,  # Pass threshold from args
             n_cfs=args.n_cfs,
             params=eace_params,  # Pass EACE hyperparameters
         )

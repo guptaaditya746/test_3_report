@@ -35,8 +35,9 @@ method_params:
     # These are passed directly to the MysuanfaEACE class in eace_logic.py
     maxiterations: 500
     population_factor: 30
-    yloss_weight: 1.0
+    yloss_weight: 10.0 # <-- Increase this significantly
     distance_weight: 1.0
+    sparsity_weight: 0.5 # How much to penalize changing more features
     convergence_patience: 20
     convergence_threshold: 0.00001
     

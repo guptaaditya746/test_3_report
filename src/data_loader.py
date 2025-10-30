@@ -49,6 +49,20 @@ class DataManager:
         y_train = np.load(self.data_dir / self.config["data"]["y_train"])
         x_test = np.load(self.data_dir / self.config["data"]["x_test"])
         y_test = np.load(self.data_dir / self.config["data"]["y_test"])
+
+        # print data shapes for verification
+        print(f"  - x_train shape: {x_train.shape}")
+        print(f"  - y_train shape: {y_train.shape}")
+        print(f"  - x_test shape: {x_test.shape}")
+        print(f"  - y_test shape: {y_test.shape}")
+
+        # inspect few samples
+        print(f"  - x_train sample: {x_train[0]}")
+        print(f"  - y_train sample: {y_train[0]}")
+        print(f"  - x_test sample: {x_test[0]}")
+        print(f"  - y_test sample: {y_test[0]}")
+
+
         return x_train, y_train, x_test, y_test
 
     def _determine_threshold(self, model, scaler, x_train) -> float:

@@ -1,6 +1,7 @@
 import random
 import numpy as np
 import logging
+from rich.logging import RichHandler
 import pandas as pd
 from sklearn.preprocessing import (
     StandardScaler,
@@ -9,9 +10,13 @@ from pyod.models.base import BaseDetector  # Keep for type hinting if needed
 import math
 from sklearn.metrics import pairwise_distances
 
-# --- Basic Logging Setup ---
-# (Rich handler removed as it's for console output, which the harness won't show directly)
-logging.basicConfig(level=logging.INFO, format="[EACE Logic]: %(message)s")
+# --- Rich Logging Setup ---
+logging.basicConfig(
+    level="INFO",
+    format="%(message)s",
+    datefmt="[%X]",
+    handlers=[RichHandler(rich_tracebacks=True, show_path=False, markup=True)],
+)
 log = logging.getLogger(__name__)
 
 
@@ -40,7 +45,9 @@ class MysuanfaEACE:
             threshold: Anomaly decision threshold score.
             params: Dictionary of hyperparameters from config.yaml.
         """
-        log.info("Initializing EACE Algorithm (Refactored)")
+        log.info("[bold green]Initializing EACE Algorithm (Refactored)[/bold green]")
+        log.info(f"Received threshold: {threshold:.4f}")
+
         self.clf = model
         self.scaler = scaler
         self.x_train_raw_df = pd.DataFrame(x_train_raw)  # Convert for easy .describe()
@@ -55,6 +62,12 @@ class MysuanfaEACE:
         # Add other EACE specific params here (e.g., weights for loss components)
         self.yloss_weight = params.get("yloss_weight", 1.0)
         self.distance_weight = params.get("distance_weight", 1.0)
+        self.sparsity_weight = params.get("sparsity_weight", 0.1)
+        log.info(
+            f"Loss weights: yloss={self.yloss_weight}, "
+            f"distance={self.distance_weight}, "
+            f"sparsity={self.sparsity_weight}"
+        )
 
         # Get feature names/indices (assuming columns 0, 1, ..., n-1)
         self.feature_names = [str(i) for i in range(x_train_raw.shape[1])]
@@ -140,7 +153,9 @@ class MysuanfaEACE:
         stop_cnt = 0
 
         log.debug(
-            f"Starting GA loop: Pop Size={self.population_size}, Max Iter={self.maxiterations}, Target CFs={n_cfs}"
+            f"Starting GA loop: Pop Size=[bold cyan]{self.population_size}[/], "
+            f"Max Iter=[bold cyan]{self.maxiterations}[/], "
+            f"Target CFs=[bold cyan]{n_cfs}[/]"
         )
 
         while iterations < self.maxiterations:
@@ -165,7 +180,17 @@ class MysuanfaEACE:
             population_fitness = population_fitness[population_fitness[:, 1].argsort()]
 
             current_best_loss = population_fitness[0, 1]
-            log.debug(f"  Current Best Loss: {current_best_loss:.4f}")
+        
+            # --- Detailed Logging for the Best Individual ---
+            best_individual_idx = int(population_fitness[0, 0])
+            best_individual_raw = population[best_individual_idx]
+            best_yloss = self.compute_yloss(best_individual_raw.reshape(1, -1))[0]
+            best_dist_loss = self.compute_distance_loss(best_individual_raw.reshape(1, -1), query_instance_raw)[0]
+            best_sparsity_loss = self.compute_sparsity_loss(best_individual_raw.reshape(1, -1), query_instance_raw)[0]
+            log.info(f"  [dim]Best individual breakdown -> yloss: {best_yloss:.4f} | dist: {best_dist_loss:.4f} | sparsity: {best_sparsity_loss:.4f}[/dim]")
+            # --- End Detailed Logging ---
+            
+            log.info(f"  Iteration [bold yellow]{iterations+1}[/]: Best Loss = [bold green]{current_best_loss:.4f}[/]")
 
             # --- Check Convergence ---
             if (
@@ -263,9 +288,25 @@ class MysuanfaEACE:
         # Use RAW distance here, as scaling would distort proximity in original space
         distance_loss = self.compute_distance_loss(cfs_raw, query_instance_raw)
 
+        # 3. Sparsity Loss (how many features were changed?)
+        sparsity_loss = self.compute_sparsity_loss(cfs_raw, query_instance_raw)
+
+        # --- LOGGING: Log loss components for a sample individual ---
+        if random.random() < 0.1: # Log for 10% of iterations to avoid spam
+            sample_idx = 0
+            log.debug(f"    [dim]Sample Loss Breakdown (individual {sample_idx}):[/dim]")
+            log.debug(f"    [dim]  yloss component: {self.yloss_weight} * {yloss[sample_idx]:.4f} = {self.yloss_weight * yloss[sample_idx]:.4f}[/dim]")
+            log.debug(f"    [dim]  dist component: {self.distance_weight} * {distance_loss[sample_idx]:.4f} = {self.distance_weight * distance_loss[sample_idx]:.4f}[/dim]")
+            log.debug(f"    [dim]  sparsity component: {self.sparsity_weight} * {sparsity_loss[sample_idx]:.4f} = {self.sparsity_weight * sparsity_loss[sample_idx]:.4f}[/dim]")
+            total_sample_loss = (self.yloss_weight * yloss[sample_idx]) + (self.distance_weight * distance_loss[sample_idx]) + (self.sparsity_weight * sparsity_loss[sample_idx])
+            log.debug(f"    [dim]  Total sample loss: {total_sample_loss:.4f}[/dim]")
+        # --- END LOGGING ---
+
         # Combine losses (adjust weights as needed via self.params)
-        total_loss = (self.yloss_weight * yloss) + (
-            self.distance_weight * distance_loss
+        total_loss = (
+            (self.yloss_weight * yloss)
+            + (self.distance_weight * distance_loss)
+            + (self.sparsity_weight * sparsity_loss)
         )
 
         # Return index and loss
@@ -277,8 +318,10 @@ class MysuanfaEACE:
         """Computes the anomaly score loss (needs to be below threshold)."""
         cfs_scaled = self.biaozhunhua(cfs_raw)
         scores = self.clf.decision_function(cfs_scaled)
-        # We want scores *below* the threshold. Loss is how far above they are.
-        # Use max(0, score - threshold) so valid CFs have 0 loss here.
+        # This is a "Hinge Loss".
+        # We want scores to be *less than* the threshold.
+        # The loss is 0 if score < threshold.
+        # The loss is (score - threshold) if score > threshold.
         yloss = np.maximum(0, scores - self.threshold)
         return yloss
 
@@ -289,35 +332,43 @@ class MysuanfaEACE:
         distances = pairwise_distances(query_2d, cfs_raw, metric="euclidean").flatten()
         return distances
 
+    def compute_sparsity_loss(self, cfs_raw, query_instance_raw, tol=1e-5):
+        """Computes the number of features changed from the query."""
+        # Ensure query_instance_raw is 1D for broadcasting
+        query_1d = query_instance_raw.reshape(-1)
+        # Count features where the absolute difference is greater than tolerance
+        features_changed = np.sum(np.abs(cfs_raw - query_1d) > tol, axis=1)
+        # The loss is simply the count of changed features
+        return features_changed
+
     def mate(self, parent1, parent2, query_instance_raw):
         """Combines two parents and applies mutation to create a child."""
         child = np.zeros_like(parent1)
         n_features = len(parent1)
 
         for j in range(n_features):
-            feat_name = self.feature_names[j]
-            min_val, max_val = self.feature_range[feat_name]
+            # --- Blend Crossover (BLX-alpha) ---
+            # This is a more effective crossover for real-valued GAs.
+            # It creates a new gene in a range around the parents' genes.
+            alpha = 0.5  # A common value for alpha
+            p1_gene = parent1[j]
+            p2_gene = parent2[j]
 
-            prob = random.random()
+            # Calculate the range for the new gene
+            d = abs(p1_gene - p2_gene)
+            u = random.uniform(-alpha * d, (1 + alpha) * d)
+            new_gene = p1_gene + u
 
-            # --- Crossover ---
-            if prob < 0.45:  # Gene from parent 1
-                gene = parent1[j]
-            elif prob < 0.90:  # Gene from parent 2
-                gene = parent2[j]
             # --- Mutation ---
-            else:  # Random gene within the valid range
-                gene = random.uniform(min_val, max_val)
-                # Small chance of slight mutation even if inherited
-                if random.random() < 0.1:  # 10% mutation chance on inherited genes too
-                    range_width = max_val - min_val
-                    mutate_amount = random.uniform(
-                        -0.05 * range_width, 0.05 * range_width
-                    )  # Mutate by up to 5% of range
-                    gene += mutate_amount
+            # Add a small chance of random mutation to maintain diversity
+            if random.random() < 0.1:  # 10% mutation chance
+                feat_name = self.feature_names[j]
+                min_val, max_val = self.feature_range[feat_name]
+                new_gene = random.uniform(min_val, max_val)
 
-            # Ensure the gene stays within the valid feature range (clamping)
-            child[j] = np.clip(gene, min_val, max_val)
+            # Clamp the value to ensure it stays within the feature's valid range
+            min_val, max_val = self.feature_range[self.feature_names[j]]
+            child[j] = np.clip(new_gene, min_val, max_val)
 
         return child
 
