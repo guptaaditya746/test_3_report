@@ -139,9 +139,6 @@ class MysuanfaEACE:
             for j in self.feature_indices_to_vary:
                 feat_name = self.feature_names[j]
                 min_val, max_val = self.feature_range[feat_name]
-                range_width = max_val - min_val
-                # Increase range to +/-20% for better diversity
-                perturb_amount = random.uniform(-0.2 * range_width, 0.2 * range_width)
                 # --- Make the initial search more aggressive ---
                 # Instead of a small perturbation, pick a completely random value
                 # within the feature's valid range. This creates a much more
@@ -354,6 +351,12 @@ class MysuanfaEACE:
 
             min_val, max_val = self.feature_range[self.feature_names[j]]
             child[j] = np.clip(new_gene, min_val, max_val)
+
+        # Log the difference to see if mating is effective
+        if random.random() < 0.05: # Log for 5% of matings
+            parent_dist = np.linalg.norm(parent1 - parent2)
+            child_dist = np.linalg.norm(child - parent1)
+            log.debug(f"[dim]Mating: P1-P2 dist={parent_dist:.2f}, Child-P1 dist={child_dist:.2f}[/dim]")
 
         return child
 

@@ -1,59 +1,62 @@
-# scripts/setup_project.py
-
 import os
 import joblib
 import yaml
 import numpy as np
 from sklearn.preprocessing import StandardScaler
-from sklearn.svm import OneClassSVM
 from pathlib import Path
 import scipy.io
 import pandas as pd
 from sklearn.neighbors import LocalOutlierFactor
+# Import any other PyOD models you want to support, e.g.
 from pyod.models.lof import LOF
-def create_dummy_files():
+from pyod.models.ocsvm import OCSVM
+# Add more models here as needed
+
+def create_dummy_files(model_class=LOF, model_params=None):
     """
-    Creates the necessary directory structure and populates it with dummy
-    data, models, and placeholder scripts for the experiment framework.
+    Creates the project structure and populates with dummy data, scaler, and model.
+    Args:
+        model_class: PyOD model class to instantiate (default: LOF)
+        model_params: dict of parameters for the model
     """
+    if model_params is None:
+        model_params = {}
+
     print("Setting up project structure and dummy files...")
- 
-    # --- 2. Load Real Data from cover.mat ---
-    print("Loading real data from 'scripts/datasets/cover.mat'...")
+
+    # Load real data
+    print("Loading real data from 'scripts/Datasets/wine.mat'...")
     try:
-        # Assuming the script is run from the project root
-        mat_file = "scripts/Datasets/cover.mat"
+        mat_file = "scripts/Datasets/wine.mat"
         data = scipy.io.loadmat(mat_file)
     except FileNotFoundError:
         print(f"ERROR: Real data file not found at '{mat_file}'.")
-        print("Please ensure the 'cover.mat' file is in the 'scripts/datasets/' directory.")
+        print("Please ensure the 'wine.mat' file is in the 'scripts/Datasets/' directory.")
         exit(1)
-        
+
     X = data["X"]
     y = data["y"].flatten()
-    
-    # Separate normal data (y=0) and anomaly data (y=1)
+
+    # Prepare data
     x_normal = X[y == 0]
     x_anomalies = X[y == 1]
-    
-    # Use normal data for training and anomalies for testing
     x_train = x_normal
-    y_train = np.ones(x_train.shape[0]) # Label for normal is 1
-    
+    y_train = np.ones(x_train.shape[0])
     x_test = x_anomalies
-    y_test = -1 * np.ones(x_test.shape[0]) # Label for anomaly is -1
-    
+    y_test = -np.ones(x_test.shape[0])
+
     print(f"Loaded {x_train.shape[0]} normal samples for training.")
     print(f"Loaded {x_test.shape[0]} anomaly samples for testing.")
-    
-    # Fit a scaler
+
+    # Scale data
     scaler = StandardScaler()
     x_train_scaled = scaler.fit_transform(x_train)
 
-    # "Train" a dummy model (One-Class SVM for anomaly detection)
-    model = LOF(n_neighbors=10, contamination=0.1).fit(x_train_scaled)
+    # Instantiate model with parameters
+    model = model_class(**model_params)
+    model.fit(x_train_scaled)
 
-    # Save data, scaler, and model
+    # Save data, scaler, model
     np.save("data/x_train.npy", x_train)
     np.save("data/y_train.npy", y_train)
     np.save("data/x_test.npy", x_test)
@@ -62,14 +65,16 @@ def create_dummy_files():
     joblib.dump(model, "data/model.joblib")
     print("Saved data files to data/")
 
-
 if __name__ == "__main__":
-    # To run this script, you need to install the required packages first:
-    # pip install numpy scikit-learn joblib scipy pandas
+    # Example usage:
+    # create_dummy_files(model_class=LOF, model_params={"n_neighbors": 20, "contamination": 0.1})
+    # Or:
+    # create_dummy_files(model_class=OCSVM, model_params={"kernel": "rbf", "nu": 0.05})
+
     try:
         create_dummy_files()
     except ImportError:
         print("\nError: Missing required packages.")
-        print("Please install them by running: pip install numpy scikit-learn joblib scipy pandas")
+        print("Please install: pip install numpy scikit-learn joblib scipy pandas")
     except Exception as e:
         print(f"An error occurred: {e}")

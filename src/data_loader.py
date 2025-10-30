@@ -73,25 +73,27 @@ class DataManager:
         attribute. If not, it calculates one using the contamination
         level from the config and the training data scores.
         """
-        if hasattr(model, "threshold_"):
-            print(f"Using pre-set model threshold: {model.threshold_:.4f}")
-            return model.threshold_
-
-        # Calculate threshold manually
-        contamination = self.config["model_params"]["contamination"]
-        print(f"No pre-set threshold found. Calculating from {contamination=:.2f}...")
-
-        # Scale the training data to get accurate scores
+        # --- NOVELTY DETECTION THRESHOLDING ---
+        # The model was trained ONLY on normal data. The goal of a counterfactual
+        # is to have a score similar to the normal training data.
+        # The pyod `threshold_` is based on a `contamination` assumption which is
+        # incorrect for our 100% clean training set.
+        #
+        # Therefore, we will define the threshold as the 95th percentile of the
+        # scores of the NORMAL training data. Any counterfactual with a score
+        # below this value is considered "normal enough".
+        
+        print("Calculating threshold for novelty detection setup...")
+        print("  (Ignoring model's internal threshold as it assumes contamination in training data)")
+        
         x_train_scaled = scaler.transform(x_train)
-
-        # Get the anomaly scores for the training data
         train_scores = model.decision_function(x_train_scaled)
-
-        # The threshold is the percentile corresponding to the contamination level
-        threshold = np.percentile(train_scores, 100 * (1 - contamination))
-
-        print(f"Calculated threshold: {threshold:.4f}")
-        return float(threshold)
+        
+        # Set the threshold as the 95th percentile of the scores of the normal data.
+        threshold = np.percentile(train_scores, 95)
+        print(f"Calculated threshold as 95th percentile of normal data scores: {threshold:.4f}")
+        
+        return threshold
 
     def load_environment(self) -> dict:
         """

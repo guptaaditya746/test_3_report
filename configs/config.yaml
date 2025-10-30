@@ -34,14 +34,14 @@ method_params:
     # --- EACE Algorithm Hyperparameters ---
     # These are passed directly to the MysuanfaEACE class in eace_logic.py
     maxiterations: 500
-    population_factor: 30
-    yloss_weight: 10.0 # <-- Increase this significantly
-    distance_weight: 1.0
+    population_factor: 40
+    yloss_weight: 1.0 # <-- Increase this significantly
+    distance_weight: 3.0
     sparsity_weight: 0.5
     diversity_weight: 2.0 # How much to penalize CFs for being too similar
     convergence_patience: 20
     convergence_threshold: 0.00001
-    mutation_probability: 0.2 # Chance for a gene to be randomly mutated
+    mutation_probability: 0.4 # Chance for a gene to be randomly mutated
     features_to_vary: "all" # List of feature indices to vary, or "all"
     
   comte:
