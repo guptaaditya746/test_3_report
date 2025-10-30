@@ -14,7 +14,7 @@ data:
 # --- Experiment Setup ---
 methods_to_run: ["eace"] # Let's only run 'eace' until 'comte' is added
 anomaly_indices: [45, 46, 47] # Indices from x_test to explain (using indices known to be anomalies from setup script)
-n_cfs_to_generate: 10          # How many CFs to ask for
+n_cfs_to_generate: 30          # How many CFs to ask for
 
 # --- Model Parameters (for DataManager) ---
 model_params:
@@ -31,9 +31,14 @@ silo_paths:
 # These are passed to the harness script via the adapter
 method_params:
   eace:
-    param1: "foo"
-    param2: 123
-    some_eace_setting: 0.5
+    # --- EACE Algorithm Hyperparameters ---
+    # These are passed directly to the MysuanfaEACE class in eace_logic.py
+    maxiterations: 500
+    population_factor: 30
+    yloss_weight: 1.0
+    distance_weight: 1.0
+    convergence_patience: 20
+    convergence_threshold: 0.00001
     
   comte:
     learning_rate: 0.01

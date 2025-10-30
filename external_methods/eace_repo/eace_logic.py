@@ -49,7 +49,7 @@ class MysuanfaEACE:
 
         # Extract relevant hyperparameters with defaults
         self.maxiterations = params.get("maxiterations", 500)
-        self.population_factor = params.get("population_factor", 10)  # e.g., 10 * n_cfs
+        self.population_factor = params.get("population_factor", 30)  # e.g., 10 * n_cfs
         self.convergence_threshold = params.get("convergence_threshold", 1e-7)
         self.convergence_patience = params.get("convergence_patience", 20)
         # Add other EACE specific params here (e.g., weights for loss components)

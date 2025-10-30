@@ -108,70 +108,70 @@ class DataManager:
         return environment_bundle
 
 
-if __name__ == "__main__":
-    # Example of how to use this class from main.py
+# if __name__ == "__main__":
+#     # Example of how to use this class from main.py
 
-    # These paths would be set at the top of main.py
-    CONFIG_PATH = Path("configs/config.yaml")
-    DATA_DIR = Path("data")
+#     # These paths would be set at the top of main.py
+#     CONFIG_PATH = Path("configs/config.yaml")
+#     DATA_DIR = Path("data")
 
-    # --- This is just a test, we need to create a dummy config first ---
-    print("--- Running DataManager Test ---")
-    if not os.path.exists("configs"):
-        os.makedirs("configs")
-    if not os.path.exists("data"):
-        os.makedirs("data")
+#     # --- This is just a test, we need to create a dummy config first ---
+#     print("--- Running DataManager Test ---")
+#     if not os.path.exists("configs"):
+#         os.makedirs("configs")
+#     if not os.path.exists("data"):
+#         os.makedirs("data")
 
-    # Create a dummy config for testing
-    dummy_config = {
-        "data": {
-            "model_file": "model.joblib",
-            "scaler_file": "scaler.joblib",
-            "x_train": "x_train.npy",
-            "y_train": "y_train.npy",
-            "x_test": "x_test.npy",
-            "y_test": "y_test.npy",
-        },
-        "model_params": {"contamination": 0.1},
-    }
-    with open(CONFIG_PATH, "w") as f:
-        yaml.dump(dummy_config, f)
+#     # Create a dummy config for testing
+#     dummy_config = {
+#         "data": {
+#             "model_file": "model.joblib",
+#             "scaler_file": "scaler.joblib",
+#             "x_train": "x_train.npy",
+#             "y_train": "y_train.npy",
+#             "x_test": "x_test.npy",
+#             "y_test": "y_test.npy",
+#         },
+#         "model_params": {"contamination": 0.1},
+#     }
+#     with open(CONFIG_PATH, "w") as f:
+#         yaml.dump(dummy_config, f)
 
-    # Create dummy data, model, and scaler for testing
-    try:
-        from sklearn.preprocessing import StandardScaler
-        from sklearn.ensemble import IsolationForest
+#     # Create dummy data, model, and scaler for testing
+#     try:
+#         from sklearn.preprocessing import StandardScaler
+#         from sklearn.ensemble import IsolationForest
 
-        # Dummy data
-        np.save(DATA_DIR / "x_train.npy", np.random.rand(100, 10))
-        np.save(DATA_DIR / "y_train.npy", np.random.randint(0, 2, 100))
-        np.save(DATA_DIR / "x_test.npy", np.random.rand(20, 10))
-        np.save(DATA_DIR / "y_test.npy", np.random.randint(0, 2, 20))
+#         # Dummy data
+#         np.save(DATA_DIR / "x_train.npy", np.random.rand(100, 10))
+#         np.save(DATA_DIR / "y_train.npy", np.random.randint(0, 2, 100))
+#         np.save(DATA_DIR / "x_test.npy", np.random.rand(20, 10))
+#         np.save(DATA_DIR / "y_test.npy", np.random.randint(0, 2, 20))
 
-        # Dummy scaler
-        scaler = StandardScaler()
-        scaler.fit(np.random.rand(100, 10))
-        joblib.dump(scaler, DATA_DIR / "scaler.joblib")
+#         # Dummy scaler
+#         scaler = StandardScaler()
+#         scaler.fit(np.random.rand(100, 10))
+#         joblib.dump(scaler, DATA_DIR / "scaler.joblib")
 
-        # Dummy model (with no .threshold_ attribute to test calculation)
-        model = IsolationForest(contamination=0.1)
-        model.fit(scaler.transform(np.random.rand(100, 10)))
-        joblib.dump(model, DATA_DIR / "model.joblib")
+#         # Dummy model (with no .threshold_ attribute to test calculation)
+#         model = IsolationForest(contamination=0.1)
+#         model.fit(scaler.transform(np.random.rand(100, 10)))
+#         joblib.dump(model, DATA_DIR / "model.joblib")
 
-        # --- This is what you'd do in main.py ---
-        manager = DataManager(config_path=CONFIG_PATH, data_dir=DATA_DIR)
-        env = manager.load_environment()
+#         # --- This is what you'd do in main.py ---
+#         manager = DataManager(config_path=CONFIG_PATH, data_dir=DATA_DIR)
+#         env = manager.load_environment()
 
-        print("\n--- Environment Bundle Contents ---")
-        print(f"Model loaded: {env['model']}")
-        print(f"Scaler loaded: {env['scaler']}")
-        print(f"x_test shape: {env['x_test'].shape}")
-        print(f"Anomaly Threshold: {env['threshold']}")
-        print("-----------------------------------")
+#         print("\n--- Environment Bundle Contents ---")
+#         print(f"Model loaded: {env['model']}")
+#         print(f"Scaler loaded: {env['scaler']}")
+#         print(f"x_test shape: {env['x_test'].shape}")
+#         print(f"Anomaly Threshold: {env['threshold']}")
+#         print("-----------------------------------")
 
-    except ImportError:
-        print("\nSkipping test run (scikit-learn not found).")
-        print("Please install scikit-learn, pyod, and pyyaml in your conductor_env.")
-    except Exception as e:
-        print(f"\nTest run failed: {e}")
-        print("Please ensure dummy files exist or required libraries are installed.")
+#     except ImportError:
+#         print("\nSkipping test run (scikit-learn not found).")
+#         print("Please install scikit-learn, pyod, and pyyaml in your conductor_env.")
+#     except Exception as e:
+#         print(f"\nTest run failed: {e}")
+#         print("Please ensure dummy files exist or required libraries are installed.")
