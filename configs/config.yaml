@@ -1,0 +1,40 @@
+# --- Top-Level Paths ---
+data_path: "./data"
+results_path: "./results/results.csv"
+
+# --- Data File Names (relative to data_path) ---
+data:
+  model_file: "model.joblib"
+  scaler_file: "scaler.joblib"
+  x_train: "x_train.npy"
+  y_train: "y_train.npy"
+  x_test: "x_test.npy"
+  y_test: "y_test.npy"
+
+# --- Experiment Setup ---
+methods_to_run: ["eace"] # Let's only run 'eace' until 'comte' is added
+anomaly_indices: [45, 46, 47] # Indices from x_test to explain (using indices known to be anomalies from setup script)
+n_cfs_to_generate: 10          # How many CFs to ask for
+
+# --- Model Parameters (for DataManager) ---
+model_params:
+  contamination: 0.1 # Used to calculate threshold if model doesn't have one
+
+# --- Silo Environment Paths ---
+# IMPORTANT: Update these paths to point to the Python executable within
+# the conda environment for each respective method.
+silo_paths:
+  eace: "/home/prims/Projects/del/test_3_report/external_methods/eace_repo/venv_eace/bin/python" # <-- UPDATE THIS
+  comte: "/path/to/your/comte_env/bin/python"
+
+# --- Method-Specific Hyperparameters ---
+# These are passed to the harness script via the adapter
+method_params:
+  eace:
+    param1: "foo"
+    param2: 123
+    some_eace_setting: 0.5
+    
+  comte:
+    learning_rate: 0.01
+    max_steps: 1000
