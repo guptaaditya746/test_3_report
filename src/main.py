@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 import importlib
 import inspect
-
+import numpy as np
 # Import the core components
 from data_loader import DataManager ## (what assumptions are taken, threshold )
 import metrics # WHAT ARE ITS LIMITTATIONS : proximity, sparsity, validity, robustness , diversity, novelty, coverage, stability, cost, latency, explainability, fairness , actionability , plausibility,  feasibility, consistency, utility, completeness, redundancy , significance , coherence, divergence, informativeness, representativeness, reliability, sensitivity, specificity, accuracy.
@@ -104,17 +104,24 @@ def run_experiment(config_path="configs/config.yaml"):
                 raw_cfs = adapter.generate(raw_query, n_cfs, **params)
                 runtime = time.time() - start_time
 
-                print(f"    ...generated {len(raw_cfs)} CFs in {runtime:.2f}s")
+                print(f"    ...generated {len(raw_cfs)} CFs of shape {raw_cfs.shape} in {runtime:.2f}s")
 
                 # --- 6. Calculate Metrics ---
+                # Log the raw scores for debugging validity
+                if raw_cfs.size > 0:
+                    scores = env['model'].decision_function(env['scaler'].transform(raw_cfs))
+                    print(f"    ...CF Anomaly Scores (threshold is {env['threshold']:.4f}): {np.round(scores, 4)}")
+                else:
+                    print("    ...No CFs generated, skipping score calculation.")
+
                 validity = metrics.calculate_validity(
                     env["model"], env["scaler"], env["threshold"], raw_cfs
                 )
                 proximity = metrics.calculate_proximity(raw_query, raw_cfs)
                 sparsity = metrics.calculate_sparsity(raw_query, raw_cfs)
-
+                
                 print(
-                    f"    ...Validity: {validity*100:.1f}% | Proximity: {proximity:.4f} | Sparsity: {sparsity:.2f}"
+                    f"    ...[bold]Result[/bold]: Validity: {validity*100:.1f}% | Proximity: {proximity:.4f} | Sparsity: {sparsity:.2f}"
                 )
 
                 # --- 7. Store Result ---

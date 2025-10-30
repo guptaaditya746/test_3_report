@@ -13,8 +13,8 @@ data:
 
 # --- Experiment Setup ---
 methods_to_run: ["eace"] # Let's only run 'eace' until 'comte' is added
-anomaly_indices: [45, 46, 47] # Indices from x_test to explain (using indices known to be anomalies from setup script)
-n_cfs_to_generate: 30          # How many CFs to ask for
+anomaly_indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] # Indices from x_test to explain (using indices known to be anomalies from setup script)
+n_cfs_to_generate: 20          # How many CFs to ask for
 
 # --- Model Parameters (for DataManager) ---
 model_params:
@@ -37,9 +37,12 @@ method_params:
     population_factor: 30
     yloss_weight: 10.0 # <-- Increase this significantly
     distance_weight: 1.0
-    sparsity_weight: 0.5 # How much to penalize changing more features
+    sparsity_weight: 0.5
+    diversity_weight: 2.0 # How much to penalize CFs for being too similar
     convergence_patience: 20
     convergence_threshold: 0.00001
+    mutation_probability: 0.2 # Chance for a gene to be randomly mutated
+    features_to_vary: "all" # List of feature indices to vary, or "all"
     
   comte:
     learning_rate: 0.01
