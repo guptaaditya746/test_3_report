@@ -9,6 +9,7 @@ from sklearn.preprocessing import (
 from pyod.models.base import BaseDetector  # Keep for type hinting if needed
 import math
 from sklearn.metrics import pairwise_distances
+import mlflow
 
 # --- Rich Logging Setup ---
 logging.basicConfig(
@@ -188,6 +189,11 @@ class MysuanfaEACE:
             best_dist_loss = self.compute_distance_loss(best_individual_raw.reshape(1, -1), query_instance_raw)[0]
             best_sparsity_loss = self.compute_sparsity_loss(best_individual_raw.reshape(1, -1), query_instance_raw)[0]
             log.info(f"  Iter {iterations+1}: Best loss={current_best_loss:.4f} (yloss={best_yloss:.4f}, dist={best_dist_loss:.4f}, sparsity={best_sparsity_loss:.4f})")
+            
+            # --- Log optimization trace to MLflow ---
+            mlflow.log_metric("best_loss", current_best_loss, step=iterations)
+            mlflow.log_metric("yloss_component", best_yloss, step=iterations)
+            mlflow.log_metric("distance_component", best_dist_loss, step=iterations)
 
             if abs(previous_best_loss - current_best_loss) <= self.convergence_threshold:
                 stop_cnt += 1

@@ -1,14 +1,8 @@
 import subprocess
 import os
 import numpy as np
-# import sys
+import mlflow
 from base_method import BaseCounterfactualMethod
-
-# --- Define paths to the Silo ---
-# This assumes the script is run from the root of the project
-EACE_REPO_PATH = "external_methods/eace_repo"
-EACE_HARNESS_PATH = os.path.join(EACE_REPO_PATH, "harness_eace.py")
-EACE_PYTHON_PATH = "/home/prims/Projects/del/test_3_report/external_methods/eace_repo/venv_eace/bin/python"
 # Define paths for temporary data exchange
 TMP_PATH = "tmp"
 TMP_QUERY_PATH = os.path.join(TMP_PATH, "query.npy")
@@ -17,7 +11,7 @@ TMP_OUTPUT_PATH = os.path.join(TMP_PATH, "cfs_out.npy")
 
 class EaceAdapter(BaseCounterfactualMethod):
 
-    def generate(self, raw_query, n_cfs, **params):
+    def generate(self, raw_query, n_cfs, mlflow_run_id, dataset_name, **params):
         """
         Generates counterfactuals by calling the EACE Silo as a subprocess.
         """
@@ -26,20 +20,28 @@ class EaceAdapter(BaseCounterfactualMethod):
         # 1. Save the raw query to the tmp file
         np.save(TMP_QUERY_PATH, raw_query)
 
+        # Get silo paths from config
+        eace_python_path = self.config['silo_paths']['eace']
+        eace_harness_path = "external_methods/eace_repo/harness_eace.py"
+        
+        # Get dataset-specific paths from the environment bundle
+        dataset_paths = self.config['datasets'][dataset_name]
+        model_path = os.path.join(dataset_paths['data_path'], 'model.joblib')
+        scaler_path = os.path.join(dataset_paths['data_path'], 'scaler.joblib')
+        x_train_path = self.env['x_train_path'] # Use path from env bundle
+
         # 2. Build the command
-        # Note: We pass original model/scaler paths directly.
-        # This is simpler than re-saving them to tmp.
         command = [
-            EACE_PYTHON_PATH,
-            EACE_HARNESS_PATH,
+            eace_python_path,
+            eace_harness_path,
             "--query",
             TMP_QUERY_PATH,
             "--model",
-            "data/model.joblib",
+            model_path,
             "--scaler",
-            "data/scaler.joblib",
+            scaler_path,
             "--x_train",
-            "data/x_train.npy",  # <-- ADD THIS LINE
+            x_train_path,
             "--threshold",
             str(self.threshold), # Pass the threshold from the conductor
             "--output",
@@ -47,6 +49,8 @@ class EaceAdapter(BaseCounterfactualMethod):
             "--n_cfs",
             str(n_cfs),
         ]
+        # Add the MLflow run ID
+        command.extend(["--mlflow_run_id", mlflow_run_id])
 
         # Add any extra params from the config (e.g., param1, param2)
         for key, value in params.items():
@@ -56,14 +60,11 @@ class EaceAdapter(BaseCounterfactualMethod):
 
         # 3. Run the subprocess
         try:
-            # We use 'sys.executable' to run the subprocess with the same Python
-            # as the main script, if we weren't managing separate envs.
-            # But here, we MUST specify the EACE_PYTHON_PATH.
-            if not os.path.exists(EACE_PYTHON_PATH):
-                print(f"FATAL ERROR: EACE Python env not found at '{EACE_PYTHON_PATH}'")
+            if not os.path.exists(eace_python_path):
+                print(f"FATAL ERROR: EACE Python env not found at '{eace_python_path}'")
                 print("Please check the 'silo_paths' section in your config.yaml")
                 raise FileNotFoundError(
-                    f"Python executable not found: {EACE_PYTHON_PATH}"
+                    f"Python executable not found: {eace_python_path}"
                 )
 
             result = subprocess.run(

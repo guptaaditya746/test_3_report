@@ -3,6 +3,7 @@ cycler==0.12.1
 fonttools==4.60.1
 joblib==1.5.2
 kiwisolver==1.4.9
+mlflow # Add mlflow as a dependency for the silo
 llvmlite==0.45.1
 markdown-it-py==4.0.0
 matplotlib==3.10.7

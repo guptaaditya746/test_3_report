@@ -2,6 +2,7 @@ import argparse
 import joblib
 import numpy as np
 import os
+import mlflow
 import logging  # Added for basic logging matching eace_logic
 
 # Import the refactored EACE logic function
@@ -10,27 +11,6 @@ from eace_logic import run_eace
 # Basic logging setup for the harness
 logging.basicConfig(level=logging.INFO, format="[EACE Harness]: %(message)s")
 log = logging.getLogger(__name__)
-
-
-def calculate_threshold(model, scaler, x_train_raw):
-    """
-    Calculates the anomaly threshold based on the model and training data.
-    Mirrors the logic that would be in the DataManager.
-    """
-    log.info("Calculating anomaly threshold...")
-    if hasattr(model, "threshold_") and model.threshold_ is not None:
-        threshold = model.threshold_
-        log.info(f"Using pre-defined threshold from model: {threshold:.4f}")
-    else:
-        log.info(
-            "Model has no threshold_, calculating from 90th percentile of train scores..."
-        )
-        x_train_scaled = scaler.transform(x_train_raw)
-        train_scores = model.decision_function(x_train_scaled)
-        # Using 90th percentile as a common default, could be parameterized if needed
-        threshold = np.percentile(train_scores, 90)
-        log.info(f"Calculated threshold: {threshold:.4f}")
-    return threshold
 
 
 def main():
@@ -55,6 +35,9 @@ def main():
     )
     parser.add_argument(
         "--threshold", type=float, required=True, help="Anomaly decision threshold"
+    )
+    parser.add_argument(
+        "--mlflow_run_id", type=str, required=True, help="MLflow Run ID to log to"
     )
     parser.add_argument(
         "--output",
@@ -113,32 +96,33 @@ def main():
         log.error(f"ERROR loading files: {e}", exc_info=True)
         exit(1)
 
-    log.info(f"Generating {args.n_cfs} counterfactuals...")
+    # --- Re-open the MLflow run started by the Conductor ---
+    with mlflow.start_run(run_id=args.mlflow_run_id):
+        log.info(f"Re-opened MLflow run {args.mlflow_run_id}. Logging will be sent to the main server.")
+        log.info(f"Generating {args.n_cfs} counterfactuals...")
 
-    # --- Call the actual EACE logic ---
-    try:
-        counterfactuals_raw = run_eace(
-            query_raw=query_raw,
-            model=model,
-            scaler=scaler,
-            x_train_raw=x_train_raw,  # Pass x_train
-            threshold=args.threshold,  # Pass threshold from args
-            n_cfs=args.n_cfs,
-            params=eace_params,  # Pass EACE hyperparameters
-        )
-    except Exception as e:
-        log.error(f"ERROR during EACE execution: {e}", exc_info=True)  # Log traceback
-        # Optionally save an empty file or signal error state if needed
-        np.save(args.output, np.array([]))  # Save empty file so loader doesn't fail
-        exit(1)  # Fail with an error code
+        # --- Call the actual EACE logic ---
+        try:
+            counterfactuals_raw = run_eace(
+                query_raw=query_raw,
+                model=model,
+                scaler=scaler,
+                x_train_raw=x_train_raw,
+                threshold=args.threshold,
+                n_cfs=args.n_cfs,
+                params=eace_params,
+            )
+        except Exception as e:
+            log.error(f"ERROR during EACE execution: {e}", exc_info=True)
+            np.save(args.output, np.array([]))
+            exit(1)
 
-    log.info(f"Saving results ({len(counterfactuals_raw)} CFs) to {args.output}")
-    # Save the results where the Conductor expects them
-    try:
-        np.save(args.output, counterfactuals_raw)
-    except Exception as e:
-        log.error(f"ERROR saving results to {args.output}: {e}")
-        exit(1)  # Fail with an error code
+        log.info(f"Saving results ({len(counterfactuals_raw)} CFs) to {args.output}")
+        try:
+            np.save(args.output, counterfactuals_raw)
+        except Exception as e:
+            log.error(f"ERROR saving results to {args.output}: {e}")
+            exit(1)
 
     log.info("Harness finished successfully.")
 
