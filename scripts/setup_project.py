@@ -1,52 +1,67 @@
-# scripts/setup_project.py
-
 import os
 import joblib
+import yaml
 import numpy as np
 from sklearn.preprocessing import StandardScaler
-from sklearn.svm import OneClassSVM
+from pathlib import Path
+import scipy.io
+import pandas as pd
+from sklearn.neighbors import LocalOutlierFactor
+
+# Import any other PyOD models you want to support, e.g.
+from pyod.models.lof import LOF
+from pyod.models.ocsvm import OCSVM
+
+# Add more models here as needed
 
 
-def create_dummy_files():
+def create_dummy_files(model_class=LOF, model_params=None):
     """
-    Creates the necessary directory structure and populates it with dummy
-    data, models, and placeholder scripts for the experiment framework.
+    Creates the project structure and populates with dummy data, scaler, and model.
+    Args:
+        model_class: PyOD model class to instantiate (default: LOF)
+        model_params: dict of parameters for the model
     """
+    if model_params is None:
+        model_params = {}
+
     print("Setting up project structure and dummy files...")
 
-    # --- 1. Create Directory Structure ---
-    dirs_to_create = [
-        "conductor/adapters",
-        "external_methods/eace_repo",
-        "external_methods/comte_repo",
-        "data",
-        "results",
-        "tmp",  # For temporary file exchange
-    ]
-    for dir_path in dirs_to_create:
-        os.makedirs(dir_path, exist_ok=True)
-    print(f"Created directories: {dirs_to_create}")
+    # Load real data
+    print("Loading real data from 'scripts/Datasets/wine.mat'...")
+    try:
+        mat_file = "scripts/Datasets/wine.mat"
+        data = scipy.io.loadmat(mat_file)
+    except FileNotFoundError:
+        print(f"ERROR: Real data file not found at '{mat_file}'.")
+        print(
+            "Please ensure the 'wine.mat' file is in the 'scripts/Datasets/' directory."
+        )
+        exit(1)
 
-    # --- 2. Generate and Save Dummy Data ---
-    print("Generating dummy data, model, and scaler...")
-    # Create dummy training data
-    x_train = np.random.rand(100, 10)  # 100 samples, 10 features
-    y_train = np.ones(100)
-    y_train[90:] = -1  # 10% anomalies
+    X = data["X"]
+    y = data["y"].flatten()
 
-    # Create dummy testing data
-    x_test = np.random.rand(50, 10)
-    y_test = np.ones(50)
-    y_test[45:] = -1  # A few test anomalies
+    # Prepare data
+    x_normal = X[y == 0]
+    x_anomalies = X[y == 1]
+    x_train = x_normal
+    y_train = np.ones(x_train.shape[0])
+    x_test = x_anomalies
+    y_test = -np.ones(x_test.shape[0])
 
-    # Fit a scaler
+    print(f"Loaded {x_train.shape[0]} normal samples for training.")
+    print(f"Loaded {x_test.shape[0]} anomaly samples for testing.")
+
+    # Scale data
     scaler = StandardScaler()
     x_train_scaled = scaler.fit_transform(x_train)
 
-    # "Train" a dummy model (One-Class SVM for anomaly detection)
-    model = OneClassSVM(gamma="auto").fit(x_train_scaled)
+    # Instantiate model with parameters
+    model = model_class(**model_params)
+    model.fit(x_train_scaled)
 
-    # Save data, scaler, and model
+    # Save data, scaler, model
     np.save("data/x_train.npy", x_train)
     np.save("data/y_train.npy", y_train)
     np.save("data/x_test.npy", x_test)
@@ -55,55 +70,17 @@ def create_dummy_files():
     joblib.dump(model, "data/model.joblib")
     print("Saved data files to data/")
 
-    # --- 3. Create Dummy External Method Silos ---
-    print("Creating placeholder files for external method 'silos'...")
-
-    # EACE Repo
-    with open("external_methods/eace_repo/harness_eace.py", "w") as f:
-        f.write(
-            '# external_methods/eace_repo/harness_eace.py\n'
-            'import argparse\n'
-            'print("EACE Harness: This is a placeholder for the real method.")\n'
-            '# In a real scenario, this script would load data, run EACE,\n'
-            '# and save the counterfactuals to the output path.\n'
-        )
-    with open("external_methods/eace_repo/requirements.txt", "w") as f:
-        f.write(
-            '# Simulating a dependency conflict\n'
-            'tensorflow==1.15.0\n'
-            'numpy==1.16.0\n'
-        )
-
-    # COMTE Repo
-    with open("external_methods/comte_repo/harness_comte.py", "w") as f:
-        f.write(
-            '# external_methods/comte_repo/harness_comte.py\n'
-            'import argparse\n'
-            'print("COMTE Harness: This is a placeholder for the real method.")\n'
-            '# In a real scenario, this script would load data, run COMTE,\n'
-            '# and save the counterfactuals to the output path.\n'
-        )
-    with open("external_methods/comte_repo/requirements.txt", "w") as f:
-        f.write(
-            '# Simulating a dependency conflict\n'
-            'torch==1.9.0\n'
-            'numpy==1.20.0\n'
-        )
-    print("Created placeholder files in external_methods/")
-
-    # --- 4. Create empty __init__.py for adapters package ---
-    with open("conductor/adapters/__init__.py", "w") as f:
-        pass
-
-    print("\nProject setup complete!")
-    print("You can now proceed with developing the conductor logic.")
-
 
 if __name__ == "__main__":
-    # To run this script, you need to install the required packages first:
-    # pip install numpy scikit-learn joblib
+    # Example usage:
+    # create_dummy_files(model_class=LOF, model_params={"n_neighbors": 20, "contamination": 0.1})
+    # Or:
+    # create_dummy_files(model_class=OCSVM, model_params={"kernel": "rbf", "nu": 0.05})
+
     try:
         create_dummy_files()
     except ImportError:
         print("\nError: Missing required packages.")
-        print("Please install them by running: pip install numpy scikit-learn joblib")
+        print("Please install: pip install numpy scikit-learn joblib scipy pandas")
+    except Exception as e:
+        print(f"An error occurred: {e}")

@@ -17,7 +17,7 @@ def calculate_validity(model, scaler, threshold, cfs_list_raw):
     scores = model.decision_function(cfs_list_scaled)
 
     # Check how many scores are below the "anomaly" threshold
-    count_below_threshold = np.sum(scores < threshold)
+    count_below_threshold = np.sum(scores <= threshold)
 
     # Return the percentage
     return count_below_threshold / len(cfs_list_raw)

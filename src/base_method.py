@@ -15,6 +15,7 @@ class BaseCounterfactualMethod(ABC):
             env_bundle (dict): The dictionary containing the model, scaler,
                                threshold, and config loaded by DataManager.
         """
+        self.env = env_bundle  # Store the whole bundle for easy access
         self.model = env_bundle["model"]
         self.scaler = env_bundle["scaler"]
         self.threshold = env_bundle["threshold"]

@@ -1,40 +1,271 @@
-# --- Top-Level Paths ---
-data_path: "./data"
-results_path: "./results/results.csv"
+# --- MLflow Configuration ---
+mlflow:
+  experiment_name: "Counterfactual Anomaly Explanations"
+  tracking_uri: "mlruns" # Can be a local path or a remote server URI
 
-# --- Data File Names (relative to data_path) ---
-data:
-  model_file: "model.joblib"
-  scaler_file: "scaler.joblib"
-  x_train: "x_train.npy"
-  y_train: "y_train.npy"
-  x_test: "x_test.npy"
-  y_test: "y_test.npy"
+# --- Dataset Definitions ---
+# Defines the file paths for each available dataset.
+datasets:
+  wine:
+    source_file: "scripts/Datasets/wine.mat"
+    data_path: "data/" # Directory where processed files will be stored
+  cover:
+    source_file: "scripts/Datasets/cover.mat"
+    data_path: "data/"
+  thyroid:
+    source_file: "scripts/Datasets/thyroid.mat"
+    data_path: "data/"
+  optdigits:
+    source_file: "scripts/Datasets/optdigits.mat"
+    data_path: "data/"
+  vertebral:
+    source_file: "scripts/Datasets/vertebral.mat"
+    data_path: "data/"
 
 # --- Experiment Setup ---
-methods_to_run: ["eace"] # Let's only run 'eace' until 'comte' is added
-anomaly_indices: [45, 46, 47] # Indices from x_test to explain (using indices known to be anomalies from setup script)
-n_cfs_to_generate: 10          # How many CFs to ask for
+datasets_to_run: ["cover", "wine", "optdigits"] # List of datasets to run experiments on "wine", "cover","optdigits","vertebral"
+methods_to_run: ["comte", "eace"]
+anomaly_indices: [0,1] # Indices from the test set of EACH dataset to explain
+n_cfs_to_generate: 2        # How many CFs to ask for
 
 # --- Model Parameters (for DataManager) ---
+# These are used during the `setup_project.py` phase for each dataset
 model_params:
-  contamination: 0.1 # Used to calculate threshold if model doesn't have one
+  # contamination: 0.1 # Used to calculate threshold if model doesn't have one
 
 # --- Silo Environment Paths ---
 # IMPORTANT: Update these paths to point to the Python executable within
 # the conda environment for each respective method.
 silo_paths:
-  eace: "/home/prims/Projects/del/test_3_report/external_methods/eace_repo/venv_eace/bin/python" # <-- UPDATE THIS
-  comte: "/path/to/your/comte_env/bin/python"
+  eace: "external_methods/eace_repo/eace_new_venv/bin/python"
+  comte: "/home/prims/Projects/del/test_3_report/external_methods/comte_repo/.venv/bin/python"
 
 # --- Method-Specific Hyperparameters ---
 # These are passed to the harness script via the adapter
 method_params:
   eace:
-    param1: "foo"
-    param2: 123
-    some_eace_setting: 0.5
+    # --- EACE Algorithm Hyperparameters ---
+    # These are passed directly to the MysuanfaEACE class in eace_logic.py
+    maxiterations: 500
+    population_factor: 30
+    yloss_weight: 10.0
+    distance_weight: 1.0
+    sparsity_weight: 0.5
+    diversity_weight: 2.0 # How much to penalize CFs for being too similar
+    convergence_patience: 20
+    convergence_threshold: 0.00001
+    mutation_probability: 0.2 # Chance for a gene to be randomly mutated
+    features_to_vary: "all" # List of feature indices to vary, or "all"
     
   comte:
-    learning_rate: 0.01
-    max_steps: 1000
+
+    # === Explanation Mode ===
+    mode: "opt"                          # 'opt' (optimized/fast) or 'brute' (thorough)
+    silent: false                        # Enable verbose logging
+    
+    # === Distractor Selection ===
+    num_distractors: 3                   # Number of reference samples to use (increased from 2)
+    dont_stop: false                     # Continue even after finding valid CF
+    
+    # === Threading & Parallelization ===
+    threads: null                        # Auto-detect (1/4/max based on features)
+    
+    # === Feature Modification ===
+    max_changes: 3                       # Maximum features to modify per counterfactual
+    
+    # === Bayesian Optimization (for 'opt' mode) ===
+    n_calls: 50                          # Number of optimization iterations
+    optim_method: "random"                   # 'gp' (Gaussian Process), 'gbrt', or 'random'
+    
+    # === Regularization ===
+    reg_weight: 0.1                      # Sparsity regularization (0.05-0.15 range)
+    
+    # === Threshold Strategy ===
+    threshold_method: "roc"              # 'roc' (ROC curve) or 'percentile'
+    threshold_percentile: 95             # Used if threshold_method='percentile'
+    
+    # === Visualization ===
+    savefig: "external_methods/comte_repo/visualizations"                        # Path to save explanation visualization
+    plot_dpi: 150                        # DPI for saved plots
+    
+    # === Stability Analysis ===
+    estimate_stability: true            # Estimate Lipschitz constant
+    stability_eps: 0.5                   # Epsilon ball radius for stability
+    stability_n_calls: 20                # Optimization calls for stability
+
+
+
+
+# # DETAILED PARAMETER EXPLANATIONS
+
+# ## Core Parameters
+
+# **mode** (str)
+#   - 'opt': Uses Bayesian optimization (faster, good for production)
+#   - 'brute': Iterative greedy search (slower, more thorough)
+#   - Default: 'opt'
+#   - Recommendation: Use 'opt' for real-time, 'brute' for batch analysis
+
+# **silent** (bool)
+#   - If True: Minimal logging
+#   - If False: Detailed iteration-by-iteration logging
+#   - Default: False
+#   - Recommendation: False for debugging, True for production
+
+# **num_distractors** (int)
+#   - Number of reference/distractor samples to use
+#   - Higher = more diverse explanations, slower
+#   - Range: 2-10
+#   - Default: 5
+#   - Recommendation: 5-10 for diverse results, 2-3 for speed
+
+# **dont_stop** (bool)
+#   - If False: Stop after finding first valid counterfactual
+#   - If True: Continue searching for better explanations
+#   - Default: False
+#   - Recommendation: False (faster)
+
+# **threads** (int or None)
+#   - Number of parallel threads for feature evaluation
+#   - None: Auto-detect based on feature count
+#     - < 20 features: 1 thread
+#     - 20-100 features: 4 threads
+#     - > 100 features: CPU count threads
+#   - Default: None
+#   - Recommendation: Leave as None for auto-optimization
+
+
+# ## Feature Modification Parameters
+
+# **max_changes** (int)
+#   - Maximum number of features that can be modified in a counterfactual
+#   - Higher = more flexible explanations, less sparse
+#   - Range: 1-20
+#   - Default: 5
+#   - Recommendation: 3-5 for sparse explanations, 10+ for permissive
+
+# **reg_weight** (float)
+#   - Regularization weight for sparsity penalty
+#   - Higher = penalize more features (sparser CFs)
+#   - Range: 0.01-0.5
+#   - Default: 0.1
+#   - Recommendation: 
+#     - 0.05: Very sparse explanations
+#     - 0.1: Balanced
+#     - 0.15-0.2: Allow more features
+
+
+# ## Bayesian Optimization Parameters (mode='opt')
+
+# **n_calls** (int)
+#   - Number of optimization iterations
+#   - Higher = more thorough search, slower
+#   - Range: 20-200
+#   - Default: 50
+#   - Recommendation: 30-50 for real-time, 100+ for batch
+
+# **optim_method** (str)
+#   - 'gp': Gaussian Process (best quality, slower)
+#   - 'gbrt': Gradient Boosting (faster, good quality)
+#   - 'random': Random search (fastest, lower quality)
+#   - Default: 'gp'
+#   - Recommendation: 'gp' for quality, 'gbrt' for speed, 'random' for exploration
+
+
+# ## Regularization Parameters
+
+# **reg_weight** (float)
+#   - Controls sparsity penalty in loss function
+#   - Used in: loss = score_loss + reg_weight * max(0, num_changes - max_changes)
+#   - Range: 0.01-1.0
+#   - Default: 0.1
+#   - Recommendation:
+#     - 0.05: Encourage 3-4 features
+#     - 0.1: Encourage 5-6 features
+#     - 0.2+: Allow many features
+
+
+# ## Threshold Parameters
+
+# **threshold_method** (str)
+#   - 'roc': Compute from ROC curve (recommended)
+#   - 'percentile': Use percentile of training scores
+#   - Default: 'roc'
+
+# **threshold_percentile** (int)
+#   - Percentile to use (if threshold_method='percentile')
+#   - Range: 80-99
+#   - Default: 95
+
+
+# ## Stability Analysis Parameters
+
+# **estimate_stability** (bool)
+#   - Whether to estimate local Lipschitz constant
+#   - Measures explanation robustness
+#   - Default: False
+#   - Warning: Significantly increases computation time
+
+# **stability_eps** (float)
+#   - Epsilon radius for Lipschitz estimation
+#   - Range: 0.1-1.0
+#   - Default: 0.5
+
+# **stability_n_calls** (int)
+#   - Optimization calls for stability estimation
+#   - Range: 10-50
+#   - Default: 20
+
+# ---
+
+# # RECOMMENDED CONFIGURATIONS
+
+# ## Fast Real-Time (< 1 second)
+# comte:
+#   mode: "opt"
+#   silent: true
+#   num_distractors: 2
+#   max_changes: 3
+#   n_calls: 20
+#   optim_method: "gbrt"
+#   reg_weight: 0.15
+#   threads: 2
+#   estimate_stability: false
+
+# ## Balanced (1-5 seconds)
+# comte:
+#   mode: "opt"
+#   silent: false
+#   num_distractors: 5
+#   max_changes: 5
+#   n_calls: 50
+#   optim_method: "gp"
+#   reg_weight: 0.1
+#   threads: 4
+#   estimate_stability: false
+
+# ## Thorough Batch Analysis (5-30 seconds)
+# comte:
+#   mode: "brute"
+#   silent: false
+#   num_distractors: 10
+#   max_changes: 8
+#   n_calls: 100
+#   optim_method: "gp"
+#   reg_weight: 0.05
+#   threads: null        # Auto-use all cores
+#   estimate_stability: true
+#   stability_n_calls: 30
+
+# ## High-Dimensional Data (100+ features)
+# comte:
+#   mode: "opt"
+#   silent: false
+#   num_distractors: 5
+#   max_changes: 10
+#   n_calls: 50
+#   optim_method: "gbrt"
+#   reg_weight: 0.1
+#   threads: null
+#   estimate_stability: false
+

@@ -1,0 +1,13 @@
+[flake8]
+max-line-length = 120
+extend-ignore = E501
+max-complexity = 10
+exclude = 
+    .git,
+    __pycache__,
+    build,
+    dist,
+    .eggs,
+    *.egg-info,
+    .venv,
+    venv
