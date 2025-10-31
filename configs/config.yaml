@@ -75,7 +75,7 @@ method_params:
     
     # === Bayesian Optimization (for 'opt' mode) ===
     n_calls: 20                          # Number of optimization iterations
-    optim_method: "random"                   # 'gp' (Gaussian Process), 'gbrt', or 'random'
+    optim_method: "gp"                   # 'gp' (Gaussian Process), 'gbrt', or 'random'
     
     # === Regularization ===
     reg_weight: 0.1                      # Sparsity regularization (0.05-0.15 range)
