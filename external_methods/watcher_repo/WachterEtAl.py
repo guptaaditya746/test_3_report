@@ -1,7 +1,8 @@
 import datetime
 from typing import List, Optional
-#TODO https://github.com/e-delaney/Instance-Based_CFE_TSC/blob/main/W-CF/Wachter_Counterfactuals_Multiclass_CBF.ipynb
-#TODO is this working correctly
+
+# TODO https://github.com/e-delaney/Instance-Based_CFE_TSC/blob/main/W-CF/Wachter_Counterfactuals_Multiclass_CBF.ipynb
+# TODO is this working correctly
 import numpy as np
 import torch
 import torch.optim as optim
@@ -10,15 +11,24 @@ from torch.autograd import Variable
 
 DECISION_THRESHOLD = 0.5
 
-def wachter_recourse(  torch_model,   x: np.ndarray,  lr: float = 0.01,  lambda_param: float = 0.01,    n_iter: int = 1000,   t_max_min: float = 1.0,
-    norm: int = 1, device: Optional[str] = None) -> np.ndarray:
+
+def wachter_recourse(
+    torch_model,
+    x: np.ndarray,
+    lr: float = 0.01,
+    lambda_param: float = 0.01,
+    n_iter: int = 1000,
+    t_max_min: float = 1.0,
+    norm: int = 1,
+    device: Optional[str] = None,
+) -> np.ndarray:
     """
     Generates counterfactual example according to Wachter et.al for input instance x
     Parameters
     ----------
     torch_model: black-box-model to discover
     x: factual to explain
-    
+
     lr: learning rate for gradient descent.
     lambda_param: weight factor for feature_cost.
     n_iter: maximum number of iteration
@@ -43,7 +53,7 @@ def wachter_recourse(  torch_model,   x: np.ndarray,  lr: float = 0.01,  lambda_
 
     # For anomaly detection, the target is always the "normal" class (class 0)
     # We want P(anom) to be < 0.5, which is equivalent to P(normal) > 0.5
-    target_class = 0 # The "normal" class
+    target_class = 0  # The "normal" class
     loss_trace = []
 
     t0 = datetime.datetime.now()
@@ -51,7 +61,7 @@ def wachter_recourse(  torch_model,   x: np.ndarray,  lr: float = 0.01,  lambda_
 
     for it in range(n_iter):
         optimizer.zero_grad()
-        
+
         # Prediction loss (hinge loss)
         # We want to push the probability of the target class (normal) *above* the threshold
         # Note: torch_model is ProbaModelAdapter. It expects a numpy array and returns a numpy array.
@@ -60,7 +70,11 @@ def wachter_recourse(  torch_model,   x: np.ndarray,  lr: float = 0.01,  lambda_
         proba_np = torch_model.predict_proba(x_new_np)
         f_x_new_proba = torch.from_numpy(proba_np).float().to(device)
         p_normal = f_x_new_proba[:, target_class]
-        pred_loss = torch.square(torch.maximum(torch.tensor(0.0, device=device), DECISION_THRESHOLD - p_normal))
+        pred_loss = torch.square(
+            torch.maximum(
+                torch.tensor(0.0, device=device), DECISION_THRESHOLD - p_normal
+            )
+        )
 
         # Proximity loss (L-norm distance from original)
         cost = torch.dist(x_new, x, norm)
@@ -69,14 +83,18 @@ def wachter_recourse(  torch_model,   x: np.ndarray,  lr: float = 0.01,  lambda_
         loss.backward()
         optimizer.step()
 
-        loss_trace.append({'iter': it, 'loss': loss.item(), 'p_anom': 1 - p_normal.item()})
+        loss_trace.append(
+            {"iter": it, "loss": loss.item(), "p_anom": 1 - p_normal.item()}
+        )
 
         if datetime.datetime.now() - t0 > t_max:
             print("Timeout - No Counterfactual Explanation Found")
             return None, None
-        
+
         if p_normal >= DECISION_THRESHOLD:
-            print(f"Counterfactual Explanation Found after {it+1} iterations (P(normal)={p_normal.item():.4f})")
+            print(
+                f"Counterfactual Explanation Found after {it+1} iterations (P(normal)={p_normal.item():.4f})"
+            )
             return x_new.cpu().detach().numpy().squeeze(axis=0), loss_trace
 
     print("No counterfactual found within n_iter")

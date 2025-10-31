@@ -3,6 +3,7 @@ import os
 import numpy as np
 import mlflow
 from base_method import BaseCounterfactualMethod
+
 # Define paths for temporary data exchange
 TMP_PATH = "tmp"
 TMP_QUERY_PATH = os.path.join(TMP_PATH, "query.npy")
@@ -21,14 +22,14 @@ class ComteAdapter(BaseCounterfactualMethod):
         np.save(TMP_QUERY_PATH, raw_query)
 
         # Get silo paths from config
-        comte_python_path = self.config['silo_paths']['comte']
+        comte_python_path = self.config["silo_paths"]["comte"]
         comte_harness_path = "external_methods/comte_repo/harness_comte.py"
-        
+
         # Get dataset-specific paths from the environment bundle
-        dataset_paths = self.config['datasets'][dataset_name]
-        model_path = os.path.join(dataset_paths['data_path'], 'model.joblib')
-        scaler_path = os.path.join(dataset_paths['data_path'], 'scaler.joblib')
-        x_train_path = self.env['x_train_path'] # Use path from env bundle
+        dataset_paths = self.config["datasets"][dataset_name]
+        model_path = os.path.join(dataset_paths["data_path"], "model.joblib")
+        scaler_path = os.path.join(dataset_paths["data_path"], "scaler.joblib")
+        x_train_path = self.env["x_train_path"]  # Use path from env bundle
 
         # 2. Build the command
         command = [
@@ -43,7 +44,7 @@ class ComteAdapter(BaseCounterfactualMethod):
             "--x_train",
             x_train_path,
             "--threshold",
-            str(self.threshold), # Pass the threshold from the conductor
+            str(self.threshold),  # Pass the threshold from the conductor
             "--output",
             TMP_OUTPUT_PATH,
             "--n_cfs",
@@ -61,7 +62,9 @@ class ComteAdapter(BaseCounterfactualMethod):
         # 3. Run the subprocess
         try:
             if not os.path.exists(comte_python_path):
-                print(f"FATAL ERROR: Comte Python env not found at '{comte_python_path}'")
+                print(
+                    f"FATAL ERROR: Comte Python env not found at '{comte_python_path}'"
+                )
                 print("Please check the 'silo_paths' section in your config.yaml")
                 raise FileNotFoundError(
                     f"Python executable not found: {comte_python_path}"

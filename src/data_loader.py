@@ -3,6 +3,7 @@ import numpy as np
 from pathlib import Path
 import mlflow
 
+
 class DataManager:
     """
     Handles loading data, models, and scalers for a specific dataset.
@@ -21,8 +22,8 @@ class DataManager:
     def _load_for_dataset(self, dataset_name: str) -> tuple:
         """Loads the model, scaler, and data files for a given dataset."""
         try:
-            dataset_paths = self.config['datasets'][dataset_name]
-            data_dir = Path(dataset_paths['data_path'])
+            dataset_paths = self.config["datasets"][dataset_name]
+            data_dir = Path(dataset_paths["data_path"])
         except KeyError:
             raise ValueError(f"Dataset '{dataset_name}' not found in config.yaml")
 
@@ -47,14 +48,16 @@ class DataManager:
         if hasattr(model, 'threshold_'):
             print("Using model's predefined threshold for novelty detection setup.")
             return model.threshold_
-        else:   
+        else:
             print("Calculating threshold for novelty detection setup...")
         """
         print("Calculating threshold for novelty detection setup...")
         x_train_scaled = scaler.transform(x_train)
         train_scores = model.decision_function(x_train_scaled)
         threshold = np.percentile(train_scores, 95)
-        print(f"Calculated threshold as 95th percentile of normal data scores: {threshold:.4f}")
+        print(
+            f"Calculated threshold as 95th percentile of normal data scores: {threshold:.4f}"
+        )
         mlflow.log_param("threshold_95_percentile", threshold)
 
         mlflow.log_metric("train_scores_min", float(np.min(train_scores)))
@@ -72,7 +75,9 @@ class DataManager:
         """
         mlflow.set_tag("dataset_name", dataset_name)
         print(f"\n--- Loading Environment for Dataset: {dataset_name} ---")
-        model, scaler, x_train, y_train, x_test, y_test = self._load_for_dataset(dataset_name)
+        model, scaler, x_train, y_train, x_test, y_test = self._load_for_dataset(
+            dataset_name
+        )
 
         threshold = self._determine_threshold(model, scaler, x_train)
 
@@ -84,7 +89,9 @@ class DataManager:
             "threshold": threshold,
             "config": self.config,
             # Pass through the raw x_train for the harness
-            "x_train_path": str(Path(self.config['datasets'][dataset_name]['data_path']) / "x_train.npy"),
+            "x_train_path": str(
+                Path(self.config["datasets"][dataset_name]["data_path"]) / "x_train.npy"
+            ),
         }
 
         print("✅ Environment Bundle successfully loaded.")

@@ -98,7 +98,9 @@ def main():
 
     # --- Re-open the MLflow run started by the Conductor ---
     with mlflow.start_run(run_id=args.mlflow_run_id):
-        log.info(f"Re-opened MLflow run {args.mlflow_run_id}. Logging will be sent to the main server.")
+        log.info(
+            f"Re-opened MLflow run {args.mlflow_run_id}. Logging will be sent to the main server."
+        )
         log.info(f"Generating {args.n_cfs} counterfactuals...")
 
         # --- Call the actual EACE logic ---

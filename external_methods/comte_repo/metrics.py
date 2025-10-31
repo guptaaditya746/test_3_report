@@ -1,7 +1,8 @@
-'''
+"""
 This section and calculations are based on :
 Pawelczyk, Martin, et al. "Carla: a python library to benchmark algorithmic recourse and counterfactual explanation algorithms." arXiv preprint arXiv:2108.00783 (2021).
-'''
+"""
+
 from cProfile import label
 import os
 from tslearn.neighbors import KNeighborsTimeSeries
@@ -17,7 +18,7 @@ from deap import creator
 import torch
 
 
-def d1_distance(factual: np.ndarray,counterfactual: np.ndarray) -> List[float]:
+def d1_distance(factual: np.ndarray, counterfactual: np.ndarray) -> List[float]:
     """
     Computes D1 distance
     Parameters
@@ -28,13 +29,13 @@ def d1_distance(factual: np.ndarray,counterfactual: np.ndarray) -> List[float]:
     -------
     List[float]
     """
-    le=factual.shape[-1]*factual.shape[-2]
-    delta=factual.reshape(-1)-counterfactual.reshape(-1)
+    le = factual.shape[-1] * factual.shape[-2]
+    delta = factual.reshape(-1) - counterfactual.reshape(-1)
     # compute elements which are greater than 0
     return np.sum(delta != 0, dtype=float) / le
 
 
-def d2_distance(factual: np.ndarray,counterfactual: np.ndarray) -> List[float]:
+def d2_distance(factual: np.ndarray, counterfactual: np.ndarray) -> List[float]:
     """
     Computes D2 distance
     Parameters
@@ -45,12 +46,12 @@ def d2_distance(factual: np.ndarray,counterfactual: np.ndarray) -> List[float]:
     -------
     List[float]
     """
-    le=factual.shape[-1]*factual.shape[-2]
-    delta=factual.reshape(-1)-counterfactual.reshape(-1)
+    le = factual.shape[-1] * factual.shape[-2]
+    delta = factual.reshape(-1) - counterfactual.reshape(-1)
     return np.sum(np.abs(delta), dtype=float) / le
 
 
-def d3_distance(factual: np.ndarray,counterfactual: np.ndarray) -> List[float]:
+def d3_distance(factual: np.ndarray, counterfactual: np.ndarray) -> List[float]:
     """
     Computes D3 distance
     Parameters
@@ -61,11 +62,11 @@ def d3_distance(factual: np.ndarray,counterfactual: np.ndarray) -> List[float]:
     -------
     List[float]
     """
-    delta=factual.reshape(-1)-counterfactual.reshape(-1)
+    delta = factual.reshape(-1) - counterfactual.reshape(-1)
     return np.sum(np.square(np.abs(delta)), dtype=float).tolist()
 
 
-def d4_distance(factual: np.ndarray,counterfactual: np.ndarray) -> List[float]:
+def d4_distance(factual: np.ndarray, counterfactual: np.ndarray) -> List[float]:
     """
     Computes D4 distance
     Parameters
@@ -76,14 +77,11 @@ def d4_distance(factual: np.ndarray,counterfactual: np.ndarray) -> List[float]:
     -------
     List[float]
     """
-    delta=factual.reshape(-1)-counterfactual.reshape(-1)
+    delta = factual.reshape(-1) - counterfactual.reshape(-1)
     return np.max(np.abs(delta)).tolist()
 
-def yNN(
-    counterfactuals,
-    mlmodel,data,
-    y,labels=None
-) :
+
+def yNN(counterfactuals, mlmodel, data, y, labels=None):
     """
     ----------
     counterfactuals: Generated counterfactual examples
@@ -92,33 +90,32 @@ def yNN(
     Returns
     -------
     float
-    
+
     """
     number_of_diff_labels = 0
-    if labels==None:
+    if labels == None:
         labels = [np.argmax(cf.output) for cf in counterfactuals]
-    
-
 
     counterfactuals = [np.array(cf) for cf in counterfactuals]
 
     N = np.array(counterfactuals).shape[-1]
     M = np.array(counterfactuals).shape[-2]
 
-    data = np.concatenate( (data.reshape(-1,M*N),np.array(counterfactuals).reshape(-1,M* N)))
+    data = np.concatenate(
+        (data.reshape(-1, M * N), np.array(counterfactuals).reshape(-1, M * N))
+    )
     nbrs = NearestNeighbors(n_neighbors=y).fit(np.array(data))
 
- 
-    calc=[]
+    calc = []
     for i, row in enumerate(counterfactuals):
-        #print(row)
-        row=row.reshape(-1,M* N)
+        # print(row)
+        row = row.reshape(-1, M * N)
         knn = nbrs.kneighbors(row, y, return_distance=False)[0]
-        cf_label = labels[i] 
+        cf_label = labels[i]
 
         for idx in knn:
-            neighbour = data[idx] 
-            neighbour = neighbour.reshape((1,M, N))
+            neighbour = data[idx]
+            neighbour = neighbour.reshape((1, M, N))
 
             individual = np.array(neighbour.tolist(), dtype=np.float64)
             input_ = torch.from_numpy(individual).float()
@@ -128,15 +125,12 @@ def yNN(
 
             if not cf_label == neighbour_label:
                 number_of_diff_labels += 1
-        calc.append([1 - (1 / ( y)) * number_of_diff_labels])
+        calc.append([1 - (1 / (y)) * number_of_diff_labels])
 
     return np.array(calc)
 
-def yNN_timeseries(
-    counterfactuals,
-    mlmodel,data,
-    y,labels=None
-) :
+
+def yNN_timeseries(counterfactuals, mlmodel, data, y, labels=None):
     """
     Parameters
     ----------
@@ -155,35 +149,36 @@ def yNN_timeseries(
     counterfactuals = [np.array(cf) for cf in counterfactuals]
 
     N = np.array(counterfactuals).shape[-1]
-    M= np.array(counterfactuals).shape[-2]
-    data = np.concatenate( (data.reshape(-1, M,N),np.array(counterfactuals).reshape(-1, M,N)))
+    M = np.array(counterfactuals).shape[-2]
+    data = np.concatenate(
+        (data.reshape(-1, M, N), np.array(counterfactuals).reshape(-1, M, N))
+    )
 
-    data=data.reshape(-1, N,M)
+    data = data.reshape(-1, N, M)
 
-    nbrs = KNeighborsTimeSeries(n_neighbors=y, metric = 'dtw')
+    nbrs = KNeighborsTimeSeries(n_neighbors=y, metric="dtw")
     nbrs.fit(np.array(data))
-    
-    calc=[]
-    p=len(counterfactuals)
+
+    calc = []
+    p = len(counterfactuals)
     for i, row in enumerate(counterfactuals):
 
-        knn = nbrs.kneighbors(np.array(row).reshape(1,N,M), return_distance=False)
+        knn = nbrs.kneighbors(np.array(row).reshape(1, N, M), return_distance=False)
 
-        
-        cf_label = labels[i] 
+        cf_label = labels[i]
 
         for idx in knn:
             neighbour = data[idx]
             neighbour = neighbour.reshape((1, -1))
             individual = np.array(neighbour.tolist(), dtype=np.float64)
-            input_ = torch.from_numpy(individual).float().reshape(-1,M,N)
+            input_ = torch.from_numpy(individual).float().reshape(-1, M, N)
             output = torch.nn.functional.softmax(mlmodel(input_)).detach().numpy()
             neighbour_label = np.argmax(output)
             if not cf_label == neighbour_label:
                 number_of_diff_labels += 1
-    
+
         calc.append(1 - (number_of_diff_labels / y))
-    if p==1: 
+    if p == 1:
         return np.array(calc).flatten()
     return np.array(calc).flatten()
 
@@ -192,14 +187,14 @@ def compute_redundancy(
     fact: np.ndarray, cf: np.ndarray, mlmodel, label_value: int
 ) -> int:
     red = 0
-    
-    if len(fact.shape) ==1:
-        shape=(1,1,fact.shape[0])
-    else:
-        shape= fact.shape
 
-    fact=fact.reshape(-1)
-    cf=cf.reshape(-1)
+    if len(fact.shape) == 1:
+        shape = (1, 1, fact.shape[0])
+    else:
+        shape = fact.shape
+
+    fact = fact.reshape(-1)
+    cf = cf.reshape(-1)
     for col_idx in range(cf.shape[0]):  # input array has one-dimensional shape
 
         if fact[col_idx] != cf[col_idx]:
@@ -208,9 +203,10 @@ def compute_redundancy(
             temp_cf[col_idx] = fact[col_idx]
 
             individual = np.array(temp_cf.tolist(), dtype=np.float64)
-            input_ = torch.from_numpy(individual).float().reshape(1,shape[-2],shape[-1])
+            input_ = (
+                torch.from_numpy(individual).float().reshape(1, shape[-2], shape[-1])
+            )
             output = torch.nn.functional.softmax(mlmodel(input_)).detach().numpy()
-
 
             temp_pred = np.argmax(output)
 
@@ -220,7 +216,7 @@ def compute_redundancy(
     return red
 
 
-def redundancy(original, counterfactuals, mlmodel, labels= None) :
+def redundancy(original, counterfactuals, mlmodel, labels=None):
     """
     Computes Redundancy measure for every counterfactual
     Parameters
@@ -235,22 +231,27 @@ def redundancy(original, counterfactuals, mlmodel, labels= None) :
     if labels == None:
         labels = [np.argmax(cf.output) for cf in counterfactuals]
     df_cfs = np.array(counterfactuals)
-    redun=[]
-    for i in range (0,len(df_cfs)):
-        redun.append(compute_redundancy(original,np.array(df_cfs[i]),mlmodel,labels[i]))
+    redun = []
+    for i in range(0, len(df_cfs)):
+        redun.append(
+            compute_redundancy(original, np.array(df_cfs[i]), mlmodel, labels[i])
+        )
     return redun
 
+
 def supression_test(input, item, path):
-    '''Fong, Ruth, Mandela Patrick, and Andrea Vedaldi. "Understanding deep networks via extremal perturbations and smooth masks." Proceedings of the IEEE/CVF international conference on computer vision. 2019.'''
+    """Fong, Ruth, Mandela Patrick, and Andrea Vedaldi. "Understanding deep networks via extremal perturbations and smooth masks." Proceedings of the IEEE/CVF international conference on computer vision. 2019."""
     # TODO: Implementation for supression_test is pending.
     raise NotImplementedError("supression_test is not yet implemented.")
 
+
 def pointing_game(input, item, path):
-    '''Fong, Ruth, Mandela Patrick, and Andrea Vedaldi. "Understanding deep networks via extremal perturbations and smooth masks." Proceedings of the IEEE/CVF international conference on computer vision. 2019.
-    On synthetic datsets of Ismail et. al . 
-    '''
+    """Fong, Ruth, Mandela Patrick, and Andrea Vedaldi. "Understanding deep networks via extremal perturbations and smooth masks." Proceedings of the IEEE/CVF international conference on computer vision. 2019.
+    On synthetic datsets of Ismail et. al .
+    """
     # TODO: Implementation for pointing_game is pending.
     raise NotImplementedError("pointing_game is not yet implemented.")
+
 
 def calculate_all():
     # TODO: Implementation for calculate_all is pending.

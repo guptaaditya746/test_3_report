@@ -19,7 +19,7 @@ def main():
     Main entry point for the command-line harness.
     """
     parser = argparse.ArgumentParser(
-        description="COMTE Counterfactual Generation Harness", allow_abbrev= False
+        description="COMTE Counterfactual Generation Harness", allow_abbrev=False
     )
     parser.add_argument(
         "--query", type=str, required=True, help="Path to the raw query .npy file"
@@ -76,11 +76,11 @@ def main():
                         value = float(value)
                     except ValueError:
                         # Handle booleans and None
-                        if value.lower() == 'true':
+                        if value.lower() == "true":
                             value = True
-                        elif value.lower() == 'false':
+                        elif value.lower() == "false":
                             value = False
-                        elif value.lower() == 'none':
+                        elif value.lower() == "none":
                             value = None
                 comte_params[key] = value
                 i += 2  # Move past key and value
@@ -105,7 +105,9 @@ def main():
 
     # --- Re-open the MLflow run started by the Conductor ---
     with mlflow.start_run(run_id=args.mlflow_run_id):
-        log.info(f"Re-opened MLflow run {args.mlflow_run_id}. Logging will be sent to the main server.")
+        log.info(
+            f"Re-opened MLflow run {args.mlflow_run_id}. Logging will be sent to the main server."
+        )
         log.info(f"Generating {args.n_cfs} counterfactuals...")
 
         # --- Call the actual COMTE logic ---
@@ -116,7 +118,7 @@ def main():
                 scaler=scaler,
                 x_train_raw=x_train_raw,
                 threshold=args.threshold,
-                n_cfs=args.n_cfs, # may not be needed if in comte_params
+                n_cfs=args.n_cfs,  # may not be needed if in comte_params
                 params=comte_params,
             )
         except Exception as e:

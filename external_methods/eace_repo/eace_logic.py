@@ -144,11 +144,15 @@ class MysuanfaEACE:
                 # Instead of a small perturbation, pick a completely random value
                 # within the feature's valid range. This creates a much more
                 # diverse starting population, increasing the chance of finding a valid region.
-                perturb_amount = random.uniform(min_val, max_val) - query_instance_raw[j]
+                perturb_amount = (
+                    random.uniform(min_val, max_val) - query_instance_raw[j]
+                )
                 perturbed_val = query_instance_raw[j] + perturb_amount
                 perturbed_pop[i, j] = np.clip(perturbed_val, min_val, max_val)
                 if i == 0:  # Log first perturbed individual as example
-                    log.debug(f"Perturb feature {feat_name}: original={query_instance_raw[j]:.4f}, perturbed={perturbed_pop[i,j]:.4f}")
+                    log.debug(
+                        f"Perturb feature {feat_name}: original={query_instance_raw[j]:.4f}, perturbed={perturbed_pop[i,j]:.4f}"
+                    )
         return perturbed_pop
 
     def find_counterfactuals(self, query_instance_raw, n_cfs):
@@ -169,10 +173,14 @@ class MysuanfaEACE:
             log.debug(f"Iteration {iterations+1}/{self.maxiterations}")
 
             population = np.unique(population, axis=0)
-            log.debug(f"  Unique Population size after deduplication: {len(population)}")
+            log.debug(
+                f"  Unique Population size after deduplication: {len(population)}"
+            )
 
             if len(population) < self.total_CFs:
-                log.warning(f"  Population size {len(population)} less than required CFs {self.total_CFs}, refilling...")
+                log.warning(
+                    f"  Population size {len(population)} less than required CFs {self.total_CFs}, refilling..."
+                )
                 fill_needed = self.population_size - len(population)
                 refill_pop = [list(query_instance_raw)] * fill_needed
                 refill_pop = self.perturb(refill_pop, query_instance_raw)
@@ -186,18 +194,29 @@ class MysuanfaEACE:
             best_individual_idx = int(population_fitness[0, 0])
             best_individual_raw = population[best_individual_idx]
             best_yloss = self.compute_yloss(best_individual_raw.reshape(1, -1))[0]
-            best_dist_loss = self.compute_distance_loss(best_individual_raw.reshape(1, -1), query_instance_raw)[0]
-            best_sparsity_loss = self.compute_sparsity_loss(best_individual_raw.reshape(1, -1), query_instance_raw)[0]
-            log.info(f"  Iter {iterations+1}: Best loss={current_best_loss:.4f} (yloss={best_yloss:.4f}, dist={best_dist_loss:.4f}, sparsity={best_sparsity_loss:.4f})")
-            
+            best_dist_loss = self.compute_distance_loss(
+                best_individual_raw.reshape(1, -1), query_instance_raw
+            )[0]
+            best_sparsity_loss = self.compute_sparsity_loss(
+                best_individual_raw.reshape(1, -1), query_instance_raw
+            )[0]
+            log.info(
+                f"  Iter {iterations+1}: Best loss={current_best_loss:.4f} (yloss={best_yloss:.4f}, dist={best_dist_loss:.4f}, sparsity={best_sparsity_loss:.4f})"
+            )
+
             # --- Log optimization trace to MLflow ---
             mlflow.log_metric("best_loss", current_best_loss, step=iterations)
             mlflow.log_metric("yloss_component", best_yloss, step=iterations)
             mlflow.log_metric("distance_component", best_dist_loss, step=iterations)
 
-            if abs(previous_best_loss - current_best_loss) <= self.convergence_threshold:
+            if (
+                abs(previous_best_loss - current_best_loss)
+                <= self.convergence_threshold
+            ):
                 stop_cnt += 1
-                log.debug(f"  Loss delta below threshold ({stop_cnt}/{self.convergence_patience})")
+                log.debug(
+                    f"  Loss delta below threshold ({stop_cnt}/{self.convergence_patience})"
+                )
             else:
                 stop_cnt = 0
 
@@ -220,13 +239,17 @@ class MysuanfaEACE:
             parent_indices = population_fitness[:parent_pool_size, 0].astype(int)
 
             if len(parent_indices) < 2:
-                log.warning("  Parent pool too small for mating, filling with elites and perturbations.")
+                log.warning(
+                    "  Parent pool too small for mating, filling with elites and perturbations."
+                )
                 fill_needed = offspring_count
                 refill_pop = [list(query_instance_raw)] * fill_needed
                 refill_pop = self.perturb(refill_pop, query_instance_raw)
                 new_generation_offspring = np.array(refill_pop[:offspring_count])
             else:
-                log.debug(f"  Generating {offspring_count} offspring from parent pool size {len(parent_indices)}.")
+                log.debug(
+                    f"  Generating {offspring_count} offspring from parent pool size {len(parent_indices)}."
+                )
                 for i in range(offspring_count):
                     p1_idx, p2_idx = np.random.choice(parent_indices, 2, replace=False)
                     parent1 = population[p1_idx]
@@ -234,20 +257,23 @@ class MysuanfaEACE:
                     child = self.mate(parent1, parent2, query_instance_raw)
                     new_generation_offspring[i] = child
 
-            population = np.concatenate([new_generation_elites, new_generation_offspring])
+            population = np.concatenate(
+                [new_generation_elites, new_generation_offspring]
+            )
             iterations += 1
 
         if iterations == self.maxiterations:
             log.info(f"Max iterations ({self.maxiterations}) reached.")
 
         final_population_fitness = self.compute_loss(population, query_instance_raw)
-        final_population_fitness = final_population_fitness[final_population_fitness[:, 1].argsort()]
+        final_population_fitness = final_population_fitness[
+            final_population_fitness[:, 1].argsort()
+        ]
         final_indices = final_population_fitness[:, 0].astype(int)
         self.final_cfs_raw = population[final_indices[: self.total_CFs]]
 
         log.info(f"Selected final {len(self.final_cfs_raw)} counterfactuals.")
         return self.final_cfs_raw
-
 
     def compute_loss(self, cfs_raw, query_instance_raw):
         """
@@ -268,14 +294,27 @@ class MysuanfaEACE:
         diversity_loss = self.compute_diversity_loss(cfs_raw)
 
         # --- LOGGING: Log loss components for a sample individual ---
-        if random.random() < 0.1: # Log for 10% of iterations to avoid spam
+        if random.random() < 0.1:  # Log for 10% of iterations to avoid spam
             sample_idx = 0
-            log.debug(f"    [dim]Sample Loss Breakdown (individual {sample_idx}):[/dim]")
-            log.debug(f"    [dim]  yloss component: {self.yloss_weight} * {yloss[sample_idx]:.4f} = {self.yloss_weight * yloss[sample_idx]:.4f}[/dim]")
-            log.debug(f"    [dim]  dist component: {self.distance_weight} * {distance_loss[sample_idx]:.4f} = {self.distance_weight * distance_loss[sample_idx]:.4f}[/dim]")
-            log.debug(f"    [dim]  sparsity component: {self.sparsity_weight} * {sparsity_loss[sample_idx]:.4f} = {self.sparsity_weight * sparsity_loss[sample_idx]:.4f}[/dim]")
+            log.debug(
+                f"    [dim]Sample Loss Breakdown (individual {sample_idx}):[/dim]"
+            )
+            log.debug(
+                f"    [dim]  yloss component: {self.yloss_weight} * {yloss[sample_idx]:.4f} = {self.yloss_weight * yloss[sample_idx]:.4f}[/dim]"
+            )
+            log.debug(
+                f"    [dim]  dist component: {self.distance_weight} * {distance_loss[sample_idx]:.4f} = {self.distance_weight * distance_loss[sample_idx]:.4f}[/dim]"
+            )
+            log.debug(
+                f"    [dim]  sparsity component: {self.sparsity_weight} * {sparsity_loss[sample_idx]:.4f} = {self.sparsity_weight * sparsity_loss[sample_idx]:.4f}[/dim]"
+            )
             # Diversity is a population-wide loss, so we add its average effect
-            total_sample_loss = (self.yloss_weight * yloss[sample_idx]) + (self.distance_weight * distance_loss[sample_idx]) + (self.sparsity_weight * sparsity_loss[sample_idx]) + (self.diversity_weight * diversity_loss)
+            total_sample_loss = (
+                (self.yloss_weight * yloss[sample_idx])
+                + (self.distance_weight * distance_loss[sample_idx])
+                + (self.sparsity_weight * sparsity_loss[sample_idx])
+                + (self.diversity_weight * diversity_loss)
+            )
             log.debug(f"    [dim]  Total sample loss: {total_sample_loss:.4f}[/dim]")
         # --- END LOGGING ---
 
@@ -284,7 +323,7 @@ class MysuanfaEACE:
             (self.yloss_weight * yloss)
             + (self.distance_weight * distance_loss)
             + (self.sparsity_weight * sparsity_loss)
-            + (self.diversity_weight * diversity_loss) # Add diversity to total loss
+            + (self.diversity_weight * diversity_loss)  # Add diversity to total loss
         )
 
         # Return index and loss
@@ -326,10 +365,10 @@ class MysuanfaEACE:
         pairwise distance.
         """
         if len(cfs_raw) < 2:
-            return 0.0 # No diversity to measure
-        
+            return 0.0  # No diversity to measure
+
         mean_pairwise_dist = np.mean(pairwise_distances(cfs_raw))
-        return 1.0 / (1.0 + mean_pairwise_dist) # Add 1 to avoid division by zero
+        return 1.0 / (1.0 + mean_pairwise_dist)  # Add 1 to avoid division by zero
 
     def mate(self, parent1, parent2, query_instance_raw):
         child = np.zeros_like(parent1)
@@ -349,7 +388,9 @@ class MysuanfaEACE:
                 feat_name = self.feature_names[j]
                 min_val, max_val = self.feature_range[feat_name]
                 new_gene = random.uniform(min_val, max_val)
-                log.debug(f"Mutation occurred on feature {feat_name} at index {j}: new_gene={new_gene:.4f}")
+                log.debug(
+                    f"Mutation occurred on feature {feat_name} at index {j}: new_gene={new_gene:.4f}"
+                )
 
             # If feature is not in vary list, reset it to original query value
             if j not in self.feature_indices_to_vary:
@@ -359,13 +400,14 @@ class MysuanfaEACE:
             child[j] = np.clip(new_gene, min_val, max_val)
 
         # Log the difference to see if mating is effective
-        if random.random() < 0.05: # Log for 5% of matings
+        if random.random() < 0.05:  # Log for 5% of matings
             parent_dist = np.linalg.norm(parent1 - parent2)
             child_dist = np.linalg.norm(child - parent1)
-            log.debug(f"[dim]Mating: P1-P2 dist={parent_dist:.2f}, Child-P1 dist={child_dist:.2f}[/dim]")
+            log.debug(
+                f"[dim]Mating: P1-P2 dist={parent_dist:.2f}, Child-P1 dist={child_dist:.2f}[/dim]"
+            )
 
         return child
-
 
 
 # ==============================================================================

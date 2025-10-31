@@ -54,7 +54,7 @@ mlruns/
 
 # mypy type checker
 .mypy_cache/
-.github/
+# .github/
 # Pyre type checker
 .pyre/
 

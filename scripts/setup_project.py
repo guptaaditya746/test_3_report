@@ -7,10 +7,13 @@ from pathlib import Path
 import scipy.io
 import pandas as pd
 from sklearn.neighbors import LocalOutlierFactor
+
 # Import any other PyOD models you want to support, e.g.
 from pyod.models.lof import LOF
 from pyod.models.ocsvm import OCSVM
+
 # Add more models here as needed
+
 
 def create_dummy_files(model_class=LOF, model_params=None):
     """
@@ -31,7 +34,9 @@ def create_dummy_files(model_class=LOF, model_params=None):
         data = scipy.io.loadmat(mat_file)
     except FileNotFoundError:
         print(f"ERROR: Real data file not found at '{mat_file}'.")
-        print("Please ensure the 'wine.mat' file is in the 'scripts/Datasets/' directory.")
+        print(
+            "Please ensure the 'wine.mat' file is in the 'scripts/Datasets/' directory."
+        )
         exit(1)
 
     X = data["X"]
@@ -64,6 +69,7 @@ def create_dummy_files(model_class=LOF, model_params=None):
     joblib.dump(scaler, "data/scaler.joblib")
     joblib.dump(model, "data/model.joblib")
     print("Saved data files to data/")
+
 
 if __name__ == "__main__":
     # Example usage:

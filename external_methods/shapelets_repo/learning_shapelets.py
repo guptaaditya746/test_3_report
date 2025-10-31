@@ -9,8 +9,6 @@ from tqdm import tqdm
 from typing import Tuple, List, Any, Dict
 
 
-
-
 class MinEuclideanDistBlock(nn.Module):
     """
     Calculates the euclidean distances of a bunch of shapelets to a data set and performs global min-pooling.
@@ -25,6 +23,7 @@ class MinEuclideanDistBlock(nn.Module):
     cuda : bool
         if true loads everything to the GPU
     """
+
     def __init__(self, shapelets_size, num_shapelets, in_channels=1, to_cuda=True):
         super(MinEuclideanDistBlock, self).__init__()
         self.to_cuda = to_cuda
@@ -33,7 +32,12 @@ class MinEuclideanDistBlock(nn.Module):
         self.in_channels = in_channels
 
         # if not registered as parameter, the optimizer will not be able to see the parameters
-        shapelets = torch.randn(self.in_channels, self.num_shapelets, self.shapelets_size, requires_grad=True)
+        shapelets = torch.randn(
+            self.in_channels,
+            self.num_shapelets,
+            self.shapelets_size,
+            requires_grad=True,
+        )
         if self.to_cuda:
             shapelets = shapelets.cuda()
         self.shapelets = nn.Parameter(shapelets).contiguous()
@@ -85,8 +89,10 @@ class MinEuclideanDistBlock(nn.Module):
         weights = weights.transpose(1, 0)
 
         if not list(weights.shape) == list(self.shapelets.shape):
-            raise ValueError(f"Shapes do not match. Currently set weights have shape {list(self.shapelets.shape)}"
-                             f"compared to {list(weights.shape)}")
+            raise ValueError(
+                f"Shapes do not match. Currently set weights have shape {list(self.shapelets.shape)}"
+                f"compared to {list(weights.shape)}"
+            )
 
         self.shapelets = nn.Parameter(weights)
         self.shapelets.retain_grad()
@@ -102,8 +108,10 @@ class MinEuclideanDistBlock(nn.Module):
         @rtype: None
         """
         if not list(weights.shape) == list(self.shapelets[:, j].shape):
-            raise ValueError(f"Shapes do not match. Currently set weights have shape {list(self.shapelets[:, j].shape)}"
-                             f"compared to {list(weights[j].shape)}")
+            raise ValueError(
+                f"Shapes do not match. Currently set weights have shape {list(self.shapelets[:, j].shape)}"
+                f"compared to {list(weights[j].shape)}"
+            )
         if not isinstance(weights, torch.Tensor):
             weights = torch.Tensor(weights, dtype=torch.float)
         if self.to_cuda:
@@ -127,6 +135,7 @@ class MaxCosineSimilarityBlock(nn.Module):
     cuda : bool
         if true loads everything to the GPU
     """
+
     def __init__(self, shapelets_size, num_shapelets, in_channels=1, to_cuda=True):
         super(MaxCosineSimilarityBlock, self).__init__()
         self.to_cuda = to_cuda
@@ -136,8 +145,13 @@ class MaxCosineSimilarityBlock(nn.Module):
         self.relu = nn.ReLU()
 
         # if not registered as parameter, the optimizer will not be able to see the parameters
-        shapelets = torch.randn(self.in_channels, self.num_shapelets, self.shapelets_size, requires_grad=True,
-                                dtype=torch.float)
+        shapelets = torch.randn(
+            self.in_channels,
+            self.num_shapelets,
+            self.shapelets_size,
+            requires_grad=True,
+            dtype=torch.float,
+        )
         if self.to_cuda:
             shapelets = shapelets.cuda()
         self.shapelets = nn.Parameter(shapelets).contiguous()
@@ -157,7 +171,9 @@ class MaxCosineSimilarityBlock(nn.Module):
         x = x.unfold(2, self.shapelets_size, 1).contiguous()
         # normalize with l2 norm
         x = x / x.norm(p=2, dim=3, keepdim=True).clamp(min=1e-8)
-        shapelets_norm = self.shapelets / self.shapelets.norm(p=2, dim=2, keepdim=True).clamp(min=1e-8)
+        shapelets_norm = self.shapelets / self.shapelets.norm(
+            p=2, dim=2, keepdim=True
+        ).clamp(min=1e-8)
         # calculate cosine similarity via dot product on already normalized ts and shapelets
         x = torch.matmul(x, shapelets_norm.transpose(1, 2))
         # add up the distances of the channels in case of
@@ -194,8 +210,10 @@ class MaxCosineSimilarityBlock(nn.Module):
         weights = weights.transpose(1, 0)
 
         if not list(weights.shape) == list(self.shapelets.shape):
-            raise ValueError(f"Shapes do not match. Currently set weights have shape {list(self.shapelets.shape)} "
-                             f"compared to {list(weights.shape)}")
+            raise ValueError(
+                f"Shapes do not match. Currently set weights have shape {list(self.shapelets.shape)} "
+                f"compared to {list(weights.shape)}"
+            )
 
         self.shapelets = nn.Parameter(weights)
 
@@ -210,8 +228,10 @@ class MaxCosineSimilarityBlock(nn.Module):
         @rtype: None
         """
         if not list(weights.shape) == list(self.shapelets[:, j].shape):
-            raise ValueError(f"Shapes do not match. Currently set weights have shape {list(self.shapelets[:, j].shape)} "
-                             f"compared to {list(weights[j].shape)}")
+            raise ValueError(
+                f"Shapes do not match. Currently set weights have shape {list(self.shapelets[:, j].shape)} "
+                f"compared to {list(weights[j].shape)}"
+            )
         if not isinstance(weights, torch.Tensor):
             weights = torch.Tensor(weights, dtype=torch.float)
         if self.to_cuda:
@@ -235,10 +255,13 @@ class MaxCrossCorrelationBlock(nn.Module):
     cuda : bool
         if true loads everything to the GPU
     """
+
     # TODO Why is this multiple time slower than the other two implementations?
     def __init__(self, shapelets_size, num_shapelets, in_channels=1, to_cuda=True):
         super(MaxCrossCorrelationBlock, self).__init__()
-        self.shapelets = nn.Conv1d(in_channels, num_shapelets, kernel_size=shapelets_size)
+        self.shapelets = nn.Conv1d(
+            in_channels, num_shapelets, kernel_size=shapelets_size
+        )
         self.num_shapelets = num_shapelets
         self.shapelets_size = shapelets_size
         self.to_cuda = to_cuda
@@ -279,8 +302,10 @@ class MaxCrossCorrelationBlock(nn.Module):
             weights = weights.cuda()
 
         if not list(weights.shape) == list(self.shapelets.weight.data.shape):
-            raise ValueError(f"Shapes do not match. Currently set weights have shape"
-                             f"{list(self.shapelets.weight.data.shape)} compared to {list(weights.shape)}")
+            raise ValueError(
+                f"Shapes do not match. Currently set weights have shape"
+                f"{list(self.shapelets.weight.data.shape)} compared to {list(weights.shape)}"
+            )
 
         self.shapelets.weight.data = weights
 
@@ -295,8 +320,10 @@ class MaxCrossCorrelationBlock(nn.Module):
         @rtype: None
         """
         if not list(weights.shape) == list(self.shapelets.weight.data[j, :].shape):
-            raise ValueError(f"Shapes do not match. Currently set weights have shape"
-                             f"{list(self.shapelets.weight.data[j, :].shape)} compared to {list(weights.shape)}")
+            raise ValueError(
+                f"Shapes do not match. Currently set weights have shape"
+                f"{list(self.shapelets.weight.data[j, :].shape)} compared to {list(weights.shape)}"
+            )
         if not isinstance(weights, torch.Tensor):
             weights = torch.tensor(weights, dtype=torch.float)
         if self.to_cuda:
@@ -319,29 +346,61 @@ class ShapeletsDistBlocks(nn.Module):
     to_cuda : bool
         if true loads everything to the GPU
     """
-    def __init__(self, shapelets_size_and_len, in_channels=1, dist_measure='euclidean', to_cuda=True):
+
+    def __init__(
+        self,
+        shapelets_size_and_len,
+        in_channels=1,
+        dist_measure="euclidean",
+        to_cuda=True,
+    ):
         super(ShapeletsDistBlocks, self).__init__()
         self.to_cuda = to_cuda
-        self.shapelets_size_and_len = OrderedDict(sorted(shapelets_size_and_len.items(), key=lambda x: x[0]))
+        self.shapelets_size_and_len = OrderedDict(
+            sorted(shapelets_size_and_len.items(), key=lambda x: x[0])
+        )
         self.in_channels = in_channels
         self.dist_measure = dist_measure
-        if dist_measure == 'euclidean':
+        if dist_measure == "euclidean":
             self.blocks = nn.ModuleList(
-                [MinEuclideanDistBlock(shapelets_size=shapelets_size, num_shapelets=num_shapelets,
-                                       in_channels=in_channels, to_cuda=self.to_cuda)
-                 for shapelets_size, num_shapelets in self.shapelets_size_and_len.items()])
-        elif dist_measure == 'cross-correlation':
+                [
+                    MinEuclideanDistBlock(
+                        shapelets_size=shapelets_size,
+                        num_shapelets=num_shapelets,
+                        in_channels=in_channels,
+                        to_cuda=self.to_cuda,
+                    )
+                    for shapelets_size, num_shapelets in self.shapelets_size_and_len.items()
+                ]
+            )
+        elif dist_measure == "cross-correlation":
             self.blocks = nn.ModuleList(
-                [MaxCrossCorrelationBlock(shapelets_size=shapelets_size, num_shapelets=num_shapelets,
-                                          in_channels=in_channels, to_cuda=self.to_cuda)
-                 for shapelets_size, num_shapelets in self.shapelets_size_and_len.items()])
-        elif dist_measure == 'cosine':
+                [
+                    MaxCrossCorrelationBlock(
+                        shapelets_size=shapelets_size,
+                        num_shapelets=num_shapelets,
+                        in_channels=in_channels,
+                        to_cuda=self.to_cuda,
+                    )
+                    for shapelets_size, num_shapelets in self.shapelets_size_and_len.items()
+                ]
+            )
+        elif dist_measure == "cosine":
             self.blocks = nn.ModuleList(
-                [MaxCosineSimilarityBlock(shapelets_size=shapelets_size, num_shapelets=num_shapelets,
-                                          in_channels=in_channels, to_cuda=self.to_cuda)
-                 for shapelets_size, num_shapelets in self.shapelets_size_and_len.items()])
+                [
+                    MaxCosineSimilarityBlock(
+                        shapelets_size=shapelets_size,
+                        num_shapelets=num_shapelets,
+                        in_channels=in_channels,
+                        to_cuda=self.to_cuda,
+                    )
+                    for shapelets_size, num_shapelets in self.shapelets_size_and_len.items()
+                ]
+            )
         else:
-            raise ValueError("dist_measure must be either of 'euclidean', 'cross-correlation', 'cosine'")
+            raise ValueError(
+                "dist_measure must be either of 'euclidean', 'cross-correlation', 'cosine'"
+            )
 
     def forward(self, x):
         """
@@ -351,7 +410,11 @@ class ShapeletsDistBlocks(nn.Module):
         @return: a distance matrix containing the distances of each shapelet to the time series data
         @rtype: tensor(float) of shape
         """
-        out = torch.tensor([], dtype=torch.float).cuda() if self.to_cuda else torch.tensor([], dtype=torch.float)
+        out = (
+            torch.tensor([], dtype=torch.float).cuda()
+            if self.to_cuda
+            else torch.tensor([], dtype=torch.float)
+        )
         for block in self.blocks:
             out = torch.cat((out, block(x)), dim=2)
 
@@ -432,15 +495,18 @@ class ShapeletsDistBlocks(nn.Module):
         """
         max_shapelet_len = max(self.shapelets_size_and_len.keys())
         num_total_shapelets = sum(self.shapelets_size_and_len.values())
-        shapelets = torch.Tensor(num_total_shapelets, self.in_channels, max_shapelet_len)
+        shapelets = torch.Tensor(
+            num_total_shapelets, self.in_channels, max_shapelet_len
+        )
         shapelets[:] = np.nan
         start = 0
         for block in self.blocks:
             shapelets_block = block.get_shapelets()
             end = start + block.num_shapelets
-            shapelets[start:end, :, :block.shapelets_size] = shapelets_block
+            shapelets[start:end, :, : block.shapelets_size] = shapelets_block
             start += block.num_shapelets
         return shapelets
+
 
 class ShapeletsDistanceLoss(nn.Module):
     """
@@ -456,10 +522,13 @@ class ShapeletsDistanceLoss(nn.Module):
     cuda : bool
         if true loads everything to the GPU
     """
-    def __init__(self, dist_measure='euclidean', k=6):
+
+    def __init__(self, dist_measure="euclidean", k=6):
         super(ShapeletsDistanceLoss, self).__init__()
-        if not dist_measure == 'euclidean' and not dist_measure == 'cosine':
-            raise ValueError("Parameter 'dist_measure' must be either of 'euclidean' or 'cosine'.")
+        if not dist_measure == "euclidean" and not dist_measure == "cosine":
+            raise ValueError(
+                "Parameter 'dist_measure' must be either of 'euclidean' or 'cosine'."
+            )
         if not isinstance(k, int):
             raise ValueError("Parameter 'k' must be an integer.")
         self.dist_measure = dist_measure
@@ -473,21 +542,28 @@ class ShapeletsDistanceLoss(nn.Module):
         @return: the computed loss
         @rtype: float
         """
-        y_top, y_topi = torch.topk(x.clamp(1e-8), self.k, largest=False if self.dist_measure == 'euclidean' else True,
-                                   sorted=False, dim=0)
+        y_top, y_topi = torch.topk(
+            x.clamp(1e-8),
+            self.k,
+            largest=False if self.dist_measure == "euclidean" else True,
+            sorted=False,
+            dim=0,
+        )
         # avoid compiler warning
         y_loss = None
-        if self.dist_measure == 'euclidean':
+        if self.dist_measure == "euclidean":
             y_loss = torch.mean(y_top)
-        elif self.dist_measure == 'cosine':
+        elif self.dist_measure == "cosine":
             y_loss = torch.mean(1 - y_top)
         return y_loss
+
 
 class ShapeletsSimilarityLoss(nn.Module):
     """
     Calculates the cosine similarity of each block of shapelets and averages over the blocks.
     ----------
     """
+
     def __init__(self):
         super(ShapeletsSimilarityLoss, self).__init__()
 
@@ -530,7 +606,7 @@ class ShapeletsSimilarityLoss(nn.Module):
         @return: the computed loss
         @rtype: float
         """
-        losses = 0.
+        losses = 0.0
         for block in shapelet_blocks:
             shapelets = block[1]
             shapelets.retain_grad()
@@ -555,22 +631,32 @@ class LearningShapeletsModel(nn.Module):
     to_cuda : bool
         if true loads everything to the GPU
     """
-    def __init__(self, shapelets_size_and_len, in_channels=1, num_classes=2, dist_measure='euclidean',
-                 to_cuda=True):
+
+    def __init__(
+        self,
+        shapelets_size_and_len,
+        in_channels=1,
+        num_classes=2,
+        dist_measure="euclidean",
+        to_cuda=True,
+    ):
         super(LearningShapeletsModel, self).__init__()
 
         self.to_cuda = to_cuda
         self.shapelets_size_and_len = shapelets_size_and_len
         self.num_shapelets = sum(shapelets_size_and_len.values())
-        self.shapelets_blocks = ShapeletsDistBlocks(in_channels=in_channels,
-                                                    shapelets_size_and_len=shapelets_size_and_len,
-                                                    dist_measure=dist_measure, to_cuda=to_cuda)
+        self.shapelets_blocks = ShapeletsDistBlocks(
+            in_channels=in_channels,
+            shapelets_size_and_len=shapelets_size_and_len,
+            dist_measure=dist_measure,
+            to_cuda=to_cuda,
+        )
         self.linear = nn.Linear(self.num_shapelets, num_classes)
 
         if self.to_cuda:
             self.cuda()
 
-    def forward(self, x, optimize='acc'):
+    def forward(self, x, optimize="acc"):
         """
         Calculate the distances of each time series to the shapelets and stack a linear layer on top.
         @param x: the time series data
@@ -579,7 +665,7 @@ class LearningShapeletsModel(nn.Module):
         @rtype: tensor(float) of shape (num_samples, num_classes)
         """
         x = self.shapelets_blocks(x)
-        if optimize == 'acc':
+        if optimize == "acc":
             x = self.linear(x)
         x = torch.squeeze(x, 1)
         return x
@@ -614,9 +700,13 @@ class LearningShapeletsModel(nn.Module):
         @rtype: None
         """
         start = 0
-        for i, (shapelets_size, num_shapelets) in enumerate(self.shapelets_size_and_len.items()):
+        for i, (shapelets_size, num_shapelets) in enumerate(
+            self.shapelets_size_and_len.items()
+        ):
             end = start + num_shapelets
-            self.set_shapelet_weights_of_block(i, weights[start:end, :, :shapelets_size])
+            self.set_shapelet_weights_of_block(
+                i, weights[start:end, :, :shapelets_size]
+            )
             start = end
 
     def set_shapelet_weights_of_block(self, i, weights):
@@ -669,12 +759,28 @@ class LearningShapelets:
     to_cuda : bool
         if true loads everything to the GPU
     """
-    def __init__(self, shapelets_size_and_len, loss_func, in_channels=1, num_classes=2,
-                 dist_measure='euclidean', verbose=0, to_cuda=True, k=0, l1=0.0, l2=0.0):
 
-        self.model = LearningShapeletsModel(shapelets_size_and_len=shapelets_size_and_len,
-                                            in_channels=in_channels, num_classes=num_classes, dist_measure=dist_measure,
-                                            to_cuda=to_cuda)
+    def __init__(
+        self,
+        shapelets_size_and_len,
+        loss_func,
+        in_channels=1,
+        num_classes=2,
+        dist_measure="euclidean",
+        verbose=0,
+        to_cuda=True,
+        k=0,
+        l1=0.0,
+        l2=0.0,
+    ):
+
+        self.model = LearningShapeletsModel(
+            shapelets_size_and_len=shapelets_size_and_len,
+            in_channels=in_channels,
+            num_classes=num_classes,
+            dist_measure=dist_measure,
+            to_cuda=to_cuda,
+        )
         self.to_cuda = to_cuda
         if self.to_cuda:
             self.model.cuda()
@@ -685,8 +791,10 @@ class LearningShapelets:
         self.optimizer = None
 
         if not all([k == 0, l1 == 0.0, l2 == 0.0]) and not all([k > 0, l1 > 0.0]):
-            raise ValueError("For using the regularizer, the parameters 'k' and 'l1' must be greater than zero."
-                             " Otherwise 'k', 'l1', and 'l2' must all be set to zero.")
+            raise ValueError(
+                "For using the regularizer, the parameters 'k' and 'l1' must be greater than zero."
+                " Otherwise 'k', 'l1', and 'l2' must all be set to zero."
+            )
         self.k = k
         self.l1 = l1
         self.l2 = l2
@@ -717,8 +825,10 @@ class LearningShapelets:
         """
         self.model.set_shapelet_weights(weights)
         if self.optimizer is not None:
-            warnings.warn("Updating the model parameters requires to reinitialize the optimizer. Please reinitialize"
-                          " the optimizer via set_optimizer(optim)")
+            warnings.warn(
+                "Updating the model parameters requires to reinitialize the optimizer. Please reinitialize"
+                " the optimizer via set_optimizer(optim)"
+            )
 
     def set_shapelet_weights_of_block(self, i, weights):
         """
@@ -732,8 +842,10 @@ class LearningShapelets:
         """
         self.model.set_shapelet_weights_of_block(i, weights)
         if self.optimizer is not None:
-            warnings.warn("Updating the model parameters requires to reinitialize the optimizer. Please reinitialize"
-                          " the optimizer via set_optimizer(optim)")
+            warnings.warn(
+                "Updating the model parameters requires to reinitialize the optimizer. Please reinitialize"
+                " the optimizer via set_optimizer(optim)"
+            )
 
     def update(self, x, y):
         """
@@ -759,7 +871,11 @@ class LearningShapelets:
         @return: the shapelet similarity loss for the batch
         @rtype: float
         """
-        blocks = [params for params in self.model.named_parameters() if 'shapelets_blocks' in params[0]]
+        blocks = [
+            params
+            for params in self.model.named_parameters()
+            if "shapelets_blocks" in params[0]
+        ]
         loss = self.loss_sim_block(blocks)
         return loss
 
@@ -780,7 +896,7 @@ class LearningShapelets:
         loss_ce.backward(retain_graph=True)
 
         # get shapelet distance loss and compute gradients
-        dists_mat = self.model(x, 'dists')
+        dists_mat = self.model(x, "dists")
         loss_dist = self.loss_dist(dists_mat) * self.l1
         loss_dist.backward(retain_graph=True)
 
@@ -793,8 +909,11 @@ class LearningShapelets:
         self.optimizer.step()
         self.optimizer.zero_grad()
 
-        return (loss_ce.item(), loss_dist.item(), loss_sim.item()) if self.l2 > 0.0 else (
-        loss_ce.item(), loss_dist.item())
+        return (
+            (loss_ce.item(), loss_dist.item(), loss_sim.item())
+            if self.l2 > 0.0
+            else (loss_ce.item(), loss_dist.item())
+        )
 
     def fit(self, X, Y, epochs=1, batch_size=256, shuffle=False, drop_last=False):
         """
@@ -815,7 +934,9 @@ class LearningShapelets:
         @rtype: list(float)
         """
         if self.optimizer is None:
-            raise ValueError("No optimizer set. Please initialize an optimizer via set_optimizer(optim)")
+            raise ValueError(
+                "No optimizer set. Please initialize an optimizer via set_optimizer(optim)"
+            )
 
         # convert to pytorch tensors and data set / loader for training
         if not isinstance(X, torch.Tensor):
@@ -827,7 +948,9 @@ class LearningShapelets:
             Y = Y.cuda()
 
         train_ds = TensorDataset(X, Y)
-        train_dl = DataLoader(train_ds, batch_size=batch_size, shuffle=shuffle, drop_last=drop_last)
+        train_dl = DataLoader(
+            train_ds, batch_size=batch_size, shuffle=shuffle, drop_last=drop_last
+        )
 
         # set model in train mode
         self.model.train()
@@ -847,9 +970,13 @@ class LearningShapelets:
                     losses_ce.append(current_loss_ce)
                 else:
                     if self.l2 > 0.0:
-                        current_loss_ce, current_loss_dist, current_loss_sim = self.update_regularized(x, y)
+                        current_loss_ce, current_loss_dist, current_loss_sim = (
+                            self.update_regularized(x, y)
+                        )
                     else:
-                        current_loss_ce, current_loss_dist = self.update_regularized(x, y)
+                        current_loss_ce, current_loss_dist = self.update_regularized(
+                            x, y
+                        )
                     losses_ce.append(current_loss_ce)
                     losses_dist.append(current_loss_dist)
                     if self.l2 > 0.0:
@@ -858,12 +985,23 @@ class LearningShapelets:
                 progress_bar.set_description(f"Loss: {current_loss_ce}")
             else:
                 if self.l1 > 0.0 and self.l2 > 0.0:
-                    progress_bar.set_description(f"Loss CE: {current_loss_ce}, Loss dist: {current_loss_dist}, "
-                                                 f"Loss sim: {current_loss_sim}")
+                    progress_bar.set_description(
+                        f"Loss CE: {current_loss_ce}, Loss dist: {current_loss_dist}, "
+                        f"Loss sim: {current_loss_sim}"
+                    )
                 else:
-                    progress_bar.set_description(f"Loss CE: {current_loss_ce}, Loss dist: {current_loss_dist}")
-        return losses_ce if not self.use_regularizer else (losses_ce, losses_dist, losses_sim) if self.l2 > 0.0 else (
-        losses_ce, losses_dist)
+                    progress_bar.set_description(
+                        f"Loss CE: {current_loss_ce}, Loss dist: {current_loss_dist}"
+                    )
+        return (
+            losses_ce
+            if not self.use_regularizer
+            else (
+                (losses_ce, losses_dist, losses_sim)
+                if self.l2 > 0.0
+                else (losses_ce, losses_dist)
+            )
+        )
 
     def transform(self, X):
         """
@@ -882,7 +1020,9 @@ class LearningShapelets:
             shapelet_transform = self.model.transform(X)
         return shapelet_transform.squeeze().cpu().detach().numpy()
 
-    def fit_transform(self, X, Y, epochs=1, batch_size=256, shuffle=False, drop_last=False):
+    def fit_transform(
+        self, X, Y, epochs=1, batch_size=256, shuffle=False, drop_last=False
+    ):
         """
         fit() followed by transform().
         @param X: the time series data set
@@ -900,7 +1040,14 @@ class LearningShapelets:
         @return: the shapelet transform of x
         @rtype: tensor(float) of shape (num_samples, num_shapelets)
         """
-        self.fit(X, Y, epochs=epochs, batch_size=batch_size, shuffle=shuffle, drop_last=drop_last)
+        self.fit(
+            X,
+            Y,
+            epochs=epochs,
+            batch_size=batch_size,
+            shuffle=shuffle,
+            drop_last=drop_last,
+        )
         return self.transform(X)
 
     def predict(self, X, batch_size=256):
@@ -928,7 +1075,9 @@ class LearningShapelets:
             for x in dl:
                 y_hat = self.model(x[0])
                 y_hat = y_hat.cpu().detach().numpy()
-                result = y_hat if result is None else np.concatenate((result, y_hat), axis=0)
+                result = (
+                    y_hat if result is None else np.concatenate((result, y_hat), axis=0)
+                )
         return result
 
     def get_shapelets(self):
@@ -948,19 +1097,17 @@ class LearningShapelets:
         @return: a tuple containing the weights and biases
         @rtype: tuple of numpy.array(float)
         """
-        return (self.model.linear.weight.data.clone().cpu().detach().numpy(),
-                self.model.linear.bias.data.clone().cpu().detach().numpy())
-    
+        return (
+            self.model.linear.weight.data.clone().cpu().detach().numpy(),
+            self.model.linear.bias.data.clone().cpu().detach().numpy(),
+        )
+
 
 # Add this code to the end of your learning_shapelets.py file
 
 
-
 def generate_cf(
-    model: Any,
-    x: np.ndarray,
-    Xtr: np.ndarray,
-    **kwargs: Dict[str, Any]
+    model: Any, x: np.ndarray, Xtr: np.ndarray, **kwargs: Dict[str, Any]
 ) -> Tuple[np.ndarray, List[Dict]]:
     """
     Wrapper for the LearningShapelets explainer.
@@ -977,13 +1124,15 @@ def generate_cf(
     # 1. Define parameters for the LearningShapelets model.
     #    These should ideally be configurable via the TOML file.
     #    Example: { "shapelets_size_and_len": {"40": 5}, "epochs": 100, "lr": 0.01 }
-    shapelet_params = kwargs.get("shapelets_size_and_len", {10: 5}) # Default: 5 shapelets of length 10
+    shapelet_params = kwargs.get(
+        "shapelets_size_and_len", {10: 5}
+    )  # Default: 5 shapelets of length 10
     shapelets_size_and_len = {int(k): v for k, v in shapelet_params.items()}
-    
+
     epochs = int(kwargs.get("epochs", 50))
     lr = float(kwargs.get("lr", 0.01))
     in_channels = Xtr.shape[1]
-    num_classes = 2 # Assuming binary classification (normal/anomaly)
+    num_classes = 2  # Assuming binary classification (normal/anomaly)
 
     # 2. Instantiate the LearningShapelets class with a loss function and optimizer.
     explainer = LearningShapelets(
@@ -991,7 +1140,7 @@ def generate_cf(
         in_channels=in_channels,
         num_classes=num_classes,
         loss_func=nn.CrossEntropyLoss(),
-        dist_measure='euclidean'
+        dist_measure="euclidean",
     )
     optimizer = torch.optim.Adam(explainer.model.parameters(), lr=lr)
     explainer.set_optimizer(optimizer)
@@ -1008,8 +1157,8 @@ def generate_cf(
 
     # 4. Create a placeholder history object. The framework expects a list of dicts.
     history = [
-        {"stage": "start", "p_anom": model.predict_proba(x[None,...])[0,1]},
-        {"stage": "end", "p_anom": model.predict_proba(x_cf[None,...])[0,1]},
+        {"stage": "start", "p_anom": model.predict_proba(x[None, ...])[0, 1]},
+        {"stage": "end", "p_anom": model.predict_proba(x_cf[None, ...])[0, 1]},
     ]
 
     # 5. Return the counterfactual and the history
