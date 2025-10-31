@@ -47,7 +47,8 @@ class CoMTE:
         x: np.ndarray,
         target_class: Optional[int] = None,
         return_metadata: bool = False,
-        savefig: Optional[str] = None
+        savefig: Optional[str] = None,
+        **kwargs
     ):
         """Generate counterfactual explanation."""
         if self.mode == "opt":
@@ -63,11 +64,15 @@ class CoMTE:
         
         # Always get metadata if plotting is requested
         get_meta = return_metadata or (savefig is not None)
+
+        # Combine init kwargs with call-time kwargs
+        explain_params = {**self.kwargs, **kwargs}
         
         result = explainer.explain(
             x, target_class=target_class,
             threshold=self.threshold,
-            return_metadata=get_meta # <-- Use modified flag
+            return_metadata=get_meta,
+            **explain_params
         )
         
         if savefig:

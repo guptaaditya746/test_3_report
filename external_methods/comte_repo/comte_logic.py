@@ -52,6 +52,11 @@ def run_comte(
     Returns:
         np.ndarray: Array of raw counterfactuals, shape (n_cfs, n_features).
     """
+
+    # Get the run ID
+    active_run = mlflow.active_run()
+    run_id = active_run.info.run_id if active_run else None
+
     log.info(f"--- Running CoMTE Generation with CoMTE API ---")
     log.info(f"Query shape: {query_raw.shape}")
     log.info(f"Num CFs requested: {n_cfs}")
@@ -115,6 +120,7 @@ def run_comte(
                 query_scaled,
                 target_class=0,  # Target normal class
                 return_metadata=True,
+                mlflow_run_id=run_id,
             )
             
             metadata['score'] = metadata.get('final_score') # Add score for logging
@@ -130,10 +136,9 @@ def run_comte(
             cf_end = time.time()
             log.info(f"Time taken for CF {cf_idx + 1}: {cf_end - cf_start:.2f} seconds")
 
-            # --- Log all diagnostics to MLflow ---
-            active_run = mlflow.active_run()
-            if active_run:
-                run_id = active_run.info.run_id
+            
+            if run_id:
+               
                 log_comte_diagnostics_to_mlflow(cf_idx, metadata, threshold, run_id)
             else:
                 log.warning("No active MLflow run, skipping diagnostics logging.")

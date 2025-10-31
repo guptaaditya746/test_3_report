@@ -1,7 +1,7 @@
 import numpy as np
 import logging
 from rich.logging import RichHandler
-
+import mlflow
 import multiprocessing
 from multiprocessing import Pool, cpu_count
 from functools import partial, lru_cache
@@ -498,6 +498,7 @@ class OptimizedSearch(BaseExplanation):
         max_changes: Optional[int] = None,
         n_calls: Optional[int] = None,
         return_metadata: bool = False,
+        **kwargs,
     ) -> Tuple[np.ndarray, int, Dict]:
         """Generate counterfactual via optimized search with pruning."""
         if target_class is None:
@@ -520,6 +521,9 @@ class OptimizedSearch(BaseExplanation):
         best_explanation = set()
         best_distractor = None
         history = []
+        
+        # We need to know if MLflow is active
+        is_mlflow_active = mlflow.active_run() is not None
 
         for dist_idx, distractor in enumerate(distractors):
             candidate_features = np.where(distractor != x_test)[0]
@@ -527,11 +531,54 @@ class OptimizedSearch(BaseExplanation):
             if len(candidate_features) == 0:
                 continue
 
-            bounds = [(0, 1)] * len(candidate_features)
+            bounds = [(0.0, 1.0)] * len(candidate_features)
+
+            # Use a class or dict to track iteration, as 'nonlocal' can be tricky
+            call_tracker = {'count': 0}
 
             def objective(mask_continuous):
+                call_tracker['count'] += 1 # Increment iteration
+                
                 mask_binary = np.array([int(m >= 0.5) for m in mask_continuous])
-                return self._discrete_loss(mask_binary, x_test, distractor, threshold)
+                
+                # --- 1. Compute all objectives ---
+                x_candidate = x_test.copy()
+                active_features = candidate_features[np.where(mask_binary >= 0.5)[0]]
+                
+                if len(active_features) > 0:
+                    x_candidate[active_features] = distractor[active_features]
+                
+                score = self._get_cached_score(x_candidate)
+                num_changes = len(active_features)
+
+                # Objective 1: Validity
+                validity_loss = max(0, score - threshold)
+                
+                # Objective 2: Sparsity
+                sparsity_loss = num_changes 
+                
+                # Objective 3: Proximity (L1 norm)
+                proximity_loss = np.linalg.norm(x_candidate - x_test, ord=1)
+                
+                # Scalarized loss for the optimizer
+                sparsity_penalty = self.reg_weight * max(0, num_changes - self.max_changes)
+                scalar_loss = validity_loss + sparsity_penalty
+                
+                # --- 2. Log to MLflow ---
+                if is_mlflow_active:
+                    try:
+                        mlflow.log_metrics({
+                            f"cf_{dist_idx}_validity_loss": validity_loss,
+                            f"cf_{dist_idx}_sparsity_loss": sparsity_loss,
+                            f"cf_{dist_idx}_proximity_loss": proximity_loss,
+                            f"cf_{dist_idx}_scalar_loss": scalar_loss,
+                        }, step=call_tracker['count'])
+                    except Exception as e:
+                        # Log a warning once to avoid spamming
+                        if call_tracker['count'] == 1:
+                            log.warning(f"MLflow logging failed in objective: {e}")
+
+                return scalar_loss
 
             if self.optim_method == 'gp':
                 res = gp_minimize(objective, bounds, n_calls=n_calls, 

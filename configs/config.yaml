@@ -23,10 +23,10 @@ datasets:
     data_path: "data/"
 
 # --- Experiment Setup ---
-datasets_to_run: ["cover", ] # List of datasets to run experiments on "wine", "cover","optdigits","vertebral"
-methods_to_run: ["comte"]
+datasets_to_run: ["cover", "wine", "optdigits"] # List of datasets to run experiments on "wine", "cover","optdigits","vertebral"
+methods_to_run: ["comte", "eace"]
 anomaly_indices: [0,1] # Indices from the test set of EACH dataset to explain
-n_cfs_to_generate: 2          # How many CFs to ask for
+n_cfs_to_generate: 2        # How many CFs to ask for
 
 # --- Model Parameters (for DataManager) ---
 # These are used during the `setup_project.py` phase for each dataset
@@ -60,7 +60,7 @@ method_params:
   comte:
 
     # === Explanation Mode ===
-    mode: "brute"                          # 'opt' (optimized/fast) or 'brute' (thorough)
+    mode: "opt"                          # 'opt' (optimized/fast) or 'brute' (thorough)
     silent: false                        # Enable verbose logging
     
     # === Distractor Selection ===
@@ -74,8 +74,8 @@ method_params:
     max_changes: 3                       # Maximum features to modify per counterfactual
     
     # === Bayesian Optimization (for 'opt' mode) ===
-    n_calls: 20                          # Number of optimization iterations
-    optim_method: "gp"                   # 'gp' (Gaussian Process), 'gbrt', or 'random'
+    n_calls: 50                          # Number of optimization iterations
+    optim_method: "random"                   # 'gp' (Gaussian Process), 'gbrt', or 'random'
     
     # === Regularization ===
     reg_weight: 0.1                      # Sparsity regularization (0.05-0.15 range)
@@ -85,11 +85,11 @@ method_params:
     threshold_percentile: 95             # Used if threshold_method='percentile'
     
     # === Visualization ===
-    savefig: null                        # Path to save explanation visualization
+    savefig: "external_methods/comte_repo/visualizations"                        # Path to save explanation visualization
     plot_dpi: 150                        # DPI for saved plots
     
     # === Stability Analysis ===
-    estimate_stability: false            # Estimate Lipschitz constant
+    estimate_stability: true            # Estimate Lipschitz constant
     stability_eps: 0.5                   # Epsilon ball radius for stability
     stability_n_calls: 20                # Optimization calls for stability
 
