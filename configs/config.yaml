@@ -23,10 +23,10 @@ datasets:
     data_path: "data/"
 
 # --- Experiment Setup ---
-datasets_to_run: ["thyroid", ] # List of datasets to run experiments on "wine", "cover","optdigits","vertebral"
+datasets_to_run: ["cover", ] # List of datasets to run experiments on "wine", "cover","optdigits","vertebral"
 methods_to_run: ["comte"]
-anomaly_indices: [0, 1, 2] # Indices from the test set of EACH dataset to explain
-n_cfs_to_generate: 20          # How many CFs to ask for
+anomaly_indices: [0,1] # Indices from the test set of EACH dataset to explain
+n_cfs_to_generate: 2          # How many CFs to ask for
 
 # --- Model Parameters (for DataManager) ---
 # These are used during the `setup_project.py` phase for each dataset
@@ -60,22 +60,22 @@ method_params:
   comte:
 
     # === Explanation Mode ===
-    mode: "opt"                          # 'opt' (optimized/fast) or 'brute' (thorough)
+    mode: "brute"                          # 'opt' (optimized/fast) or 'brute' (thorough)
     silent: false                        # Enable verbose logging
     
     # === Distractor Selection ===
-    num_distractors: 5                   # Number of reference samples to use (increased from 2)
+    num_distractors: 3                   # Number of reference samples to use (increased from 2)
     dont_stop: false                     # Continue even after finding valid CF
     
     # === Threading & Parallelization ===
     threads: null                        # Auto-detect (1/4/max based on features)
     
     # === Feature Modification ===
-    max_changes: 5                       # Maximum features to modify per counterfactual
+    max_changes: 3                       # Maximum features to modify per counterfactual
     
     # === Bayesian Optimization (for 'opt' mode) ===
-    n_calls: 50                          # Number of optimization iterations
-    optim_method: "gp"                   # 'gp' (Gaussian Process), 'gbrt', or 'random'
+    n_calls: 20                          # Number of optimization iterations
+    optim_method: "random"                   # 'gp' (Gaussian Process), 'gbrt', or 'random'
     
     # === Regularization ===
     reg_weight: 0.1                      # Sparsity regularization (0.05-0.15 range)

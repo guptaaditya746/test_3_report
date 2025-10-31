@@ -6,6 +6,7 @@ import multiprocessing
 from multiprocessing import Pool, cpu_count
 from functools import partial, lru_cache
 from sklearn.neighbors import KDTree
+from sklearn.ensemble import GradientBoostingRegressor as SklearnGBR
 from skopt import gp_minimize, gbrt_minimize
 from sklearn.metrics import roc_curve
 from typing import Tuple, List, Optional, Set, Dict, Any
@@ -16,6 +17,7 @@ from sklearn.preprocessing import (
 ) 
 import mlflow
 import time
+import pandas as pd
 
 
 # --- Rich Logging Setup ---
@@ -26,6 +28,18 @@ logging.basicConfig(
     handlers=[RichHandler(rich_tracebacks=True, show_path=False, markup=True)],
 )
 log = logging.getLogger(__name__)
+
+class GradientBoostingRegressor(SklearnGBR):
+    """
+    A wrapper for scikit-learn's GradientBoostingRegressor to make it compatible
+    with the `gbrt_minimize` function from `scikit-optimize`.
+
+    The `gbrt_minimize` function may incorrectly pass a `return_std` argument
+    to the regressor's `predict` method, which causes a TypeError. This wrapper
+    implements a `predict` method that accepts and ignores this argument.
+    """
+    def predict(self, X, return_std=False):
+        return super().predict(X)
 
 class BaseExplanation:
     def __init__(
@@ -166,7 +180,7 @@ class BaseExplanation:
             lwr = np.clip(lwr, self.feature_min, self.feature_max)
             upr = np.clip(upr, self.feature_min, self.feature_max)
 
-        orig_cf, _ = self.explain(x)
+        orig_cf, _ = self.explain(x, return_metadata=False)
         orig_explanation = set(np.where(np.abs(orig_cf - x) > 1e-5)[0])
         
         if verbose:
@@ -184,7 +198,7 @@ class BaseExplanation:
                     # fallback: broadcast/truncate/pad to match shape if necessary
                     y_arr = np.resize(y_arr, x.shape).astype(np.float32)
             
-            new_cf, _ = self.explain(y_arr)
+            new_cf, _ = self.explain(y_arr, return_metadata=False)
             new_explanation = set(np.where(np.abs(new_cf - y_arr) > 1e-5)[0])
             
             exp_distance = len(orig_explanation.symmetric_difference(new_explanation))
@@ -233,6 +247,29 @@ class BaseExplanation:
 
 
 class BruteForceSearch(BaseExplanation):
+    def __init__(
+        self,
+        clf,
+        X: np.ndarray,
+        labels: np.ndarray,
+        silent: bool = True,
+        max_changes: int = 10,  # BruteForceSearch needs this
+        **kwargs,  # Catch all other kwargs
+    ):
+        """
+        Initializes the BruteForceSearch explainer.
+        It accepts arbitrary **kwargs to be compatible with the CoMTE factory,
+        but only passes relevant arguments to the parent BaseExplanation.
+        """
+        # Pass only BaseExplanation's expected arguments to super().__init__
+        super().__init__(
+            clf, X, labels, silent=silent,
+            num_distractors=kwargs.get('num_distractors', 2),
+            dont_stop=kwargs.get('dont_stop', False),
+            threads=kwargs.get('threads', None),
+        )
+        self.max_changes = max_changes  # Store max_changes for BruteForceSearch.explain
+
     def _find_best_feature_vectorized(
         self, x_test: np.ndarray, distractor: np.ndarray, threshold: float
     ) -> Optional[int]:
@@ -257,8 +294,8 @@ class BruteForceSearch(BaseExplanation):
         scores = self.clf.decision_function(X_candidates)
         
         # Find best improvement
-        best_idx = np.argmax(scores)
-        if scores[best_idx] <= base_score:
+        best_idx = np.argmin(scores) # Find the feature that results in the lowest score
+        if scores[best_idx] >= base_score: # If best score is not an improvement (reduction)
             return None
         
         best_feature = candidate_indices[best_idx]
@@ -301,7 +338,7 @@ class BruteForceSearch(BaseExplanation):
             temp_modified = x_test.copy()
             temp_features = []
             
-            while changes < max_changes:
+            while changes < self.max_changes: # Use self.max_changes
                 score_before = self._get_cached_score(temp_modified)
                 best_feature = self._find_best_feature_vectorized(
                     temp_modified, distractor, threshold
@@ -375,15 +412,13 @@ class OptimizedSearch(BaseExplanation):
         x_candidate = x_orig.copy()
         active_features = np.where(feature_mask >= 0.5)[0]
         
-        if len(active_features) == 0:
-            return threshold
-        
-        x_candidate[active_features] = distractor[active_features]
+        if len(active_features) > 0:
+            x_candidate[active_features] = distractor[active_features]
         
         score = self._get_cached_score(x_candidate)
         num_changes = len(active_features)
         sparsity_penalty = self.reg_weight * max(0, num_changes - self.max_changes)
-        score_loss = max(0, threshold - score)
+        score_loss = max(0, score - threshold) # Hinge loss: we want score <= threshold
         
         return score_loss + sparsity_penalty
 
@@ -395,50 +430,69 @@ class OptimizedSearch(BaseExplanation):
         threshold: float,
         max_features: Optional[int] = None,
     ) -> Set[int]:
-        """Optimized pruning with early stopping."""
+        """
+        Optimized pruning to find a minimal subset of features from the given explanation
+        that makes the instance normal (score <= threshold).
+        It prioritizes features that most effectively reduce the anomaly score.
+        """
         if max_features is None:
             max_features = len(explanation)
         
         if max_features == 0:
             return set()
         
-        pruned = set()
+        pruned_explanation = set()
+        # Convert to list for ordered iteration and removal
+        # Sorting ensures deterministic behavior for features with equal impact
         explanation_list = sorted(list(explanation))
         
         x_modified = x_test.copy()
         current_score = self._get_cached_score(x_modified)
         
+        # If the original instance is already normal, no explanation is needed
         if current_score <= threshold:
-            return pruned
+            return set() # Return empty set as no changes are needed
         
-        while len(pruned) < max_features and explanation_list:
-            remaining = [f for f in explanation_list if f not in pruned]
-            
-            if not remaining:
-                break
-            
-            # Vectorized evaluation of remaining features
-            X_candidates = np.tile(x_modified, (len(remaining), 1))
-            for idx, feature in enumerate(remaining):
-                X_candidates[idx, feature] = distractor[feature]
-            
-            scores = self.clf.decision_function(X_candidates)
-            improvements = scores - current_score
-            
-            best_idx = np.argmax(improvements)
-            
-            if improvements[best_idx] <= 0:
-                break
-            
-            best_feature = remaining[best_idx]
-            pruned.add(best_feature)
-            x_modified[best_feature] = distractor[best_feature]
-            current_score = scores[best_idx]
-            
-            if current_score <= threshold:
-                break
+        # Iteratively add features from the explanation_list that reduce the score
+        # until the threshold is met or max_features are added.
         
-        return pruned
+        # This loop will run at most `len(explanation_list)` times.
+        # In each iteration, we select one feature to add to `pruned_explanation`.
+        for _ in range(min(max_features, len(explanation_list))):
+            best_feature_to_add = None
+            max_score_reduction = -float('inf') # We want to maximize score reduction
+            
+            # Evaluate each remaining feature's impact
+            # Create a temporary list of features that are not yet in pruned_explanation
+            candidate_features_for_this_step = [f for f in explanation_list if f not in pruned_explanation]
+            
+            if not candidate_features_for_this_step:
+                break # No more features to try
+
+            # To avoid repeated score calculations for x_modified, we can calculate the score
+            # for each candidate feature added to the current x_modified state.
+            for feature_idx in candidate_features_for_this_step:
+                temp_x = x_modified.copy()
+                temp_x[feature_idx] = distractor[feature_idx]
+                
+                score_if_added = self._get_cached_score(temp_x)
+                reduction = current_score - score_if_added # How much did the score decrease?
+                
+                if reduction > max_score_reduction:
+                    max_score_reduction = reduction
+                    best_feature_to_add = feature_idx
+            
+            if best_feature_to_add is not None and max_score_reduction > 0: # Only add if it actually reduces the score
+                pruned_explanation.add(best_feature_to_add)
+                x_modified[best_feature_to_add] = distractor[best_feature_to_add]
+                current_score = self._get_cached_score(x_modified) # Update current score
+                
+                if current_score <= threshold:
+                    break # Achieved normality, stop adding features
+            else:
+                break # No feature can further reduce the score or no features left to try
+
+        return pruned_explanation
 
     def explain(
         self,
@@ -466,7 +520,7 @@ class OptimizedSearch(BaseExplanation):
             return self.backup.explain(x_test, target_class, threshold, max_changes, return_metadata)
 
         best_candidate = x_test.copy()
-        best_score = self._get_cached_score(x_test)
+        best_score = float('inf') # Initialize with a very high score to find the minimum
         best_explanation = set()
         best_distractor = None
         history = []
@@ -487,8 +541,14 @@ class OptimizedSearch(BaseExplanation):
                 res = gp_minimize(objective, bounds, n_calls=n_calls, 
                                 random_state=42, verbose=False, n_jobs=min(4, cpu_count()))
             elif self.optim_method == 'gbrt':
+                # Explicitly provide a base_estimator to avoid version incompatibility issues
+                # between skopt and sklearn where the default regressor is not recognized.
+                gbrt_estimator = GradientBoostingRegressor(loss='quantile', n_estimators=30, random_state=42)
                 res = gbrt_minimize(objective, bounds, n_calls=n_calls,
-                                  random_state=42, verbose=False, n_jobs=min(4, cpu_count()))
+                                  base_estimator=gbrt_estimator,
+                                  random_state=42, 
+                                  verbose=False, 
+                                  n_jobs=min(4, cpu_count()))
             elif self.optim_method == 'random':
                 best_loss = float('inf')
                 best_x = None
@@ -502,7 +562,7 @@ class OptimizedSearch(BaseExplanation):
             else:
                 raise ValueError(f"Unknown optimization method: {self.optim_method}")
             
-            optimal_mask = [int(m >= 0.5) for m in res.x]
+            optimal_mask = [int(m >= 0.5) for m in res['x']]
             explanation = set(candidate_features[i] for i, v in enumerate(optimal_mask) if v == 1)
             
             explanation = self._prune_explanation(
@@ -517,19 +577,22 @@ class OptimizedSearch(BaseExplanation):
             
             history.append({
                 'distractor_idx': dist_idx,
-                'explanation': list(explanation),
+                'explanation': {np.int64(i) for i in explanation},
                 'score': candidate_score,
                 'num_changes': len(explanation)
             })
             
-            if candidate_score > best_score:
+            # We want the candidate with the LOWEST score (most normal)
+            # that is also valid (below threshold). If multiple are valid,
+            # the one with the lowest score is preferred.
+            if candidate_score < best_score:
                 best_score = candidate_score
                 best_candidate = candidate
                 best_explanation = explanation
                 best_distractor = distractor
 
         if not self.silent:
-            logging.info(f"Best explanation features: {best_explanation}")
+            logging.info(f"Best explanation features: {{ {', '.join(map(str, sorted(list(best_explanation))))} }}")
             logging.info(f"Best score: {best_score:.4f} (threshold: {threshold:.4f})")
 
         pred_label = self.clf.predict(best_candidate.reshape(1, -1))[0]
@@ -537,9 +600,10 @@ class OptimizedSearch(BaseExplanation):
         if return_metadata:
             metadata = {
                 'explanation_features': list(best_explanation),
-                'distractor': best_distractor,
+                'distractor': best_distractor.tolist() if best_distractor is not None else None,
                 'history': history,
                 'num_changes': len(best_explanation),
+                'final_score': best_score,
                 'optimization_method': self.optim_method,
                 'cache_hits': self._cache_hits,
                 'cache_misses': self._cache_misses
@@ -889,15 +953,34 @@ def run_comte(
                 return_metadata=True,
             )
             
+            metadata['score'] = metadata.get('final_score') # Add score for logging
             final_cfs_scaled.append(cf_scaled)
-            
+            final_cfs_scaled.append(cf_scaled)            
+
+            # --- MLflow Logging for Inspection ---
+            # Log the history of score and sparsity for each distractor iteration
+            if 'history' in metadata and metadata['history']:
+                for history_item in metadata['history']:
+                    step = history_item.get('distractor_idx', history_item.get('iteration', 0))
+                    # Prefix with cf_idx to separate plots for each generated CF
+                    mlflow.log_metric(f"cf_{cf_idx}_distractor_score", history_item.get('score', np.nan), step=step)
+                    mlflow.log_metric(f"cf_{cf_idx}_distractor_num_changes", history_item.get('num_changes', np.nan), step=step)
+                # Log the final chosen score and sparsity as well
+                mlflow.log_metric(f"cf_{cf_idx}_final_score", metadata.get('final_score', np.nan))
+                mlflow.log_metric(f"cf_{cf_idx}_final_num_changes", metadata.get('num_changes', np.nan))
+
+            score_val = metadata.get('score')
+            score_str = f"{score_val:.4f}" if isinstance(score_val, (int, float)) else "N/A"
             log.info(
                 f"CF {cf_idx + 1} generated: "
                 f"features_changed={metadata['num_changes']}, "
-                f"score={metadata.get('final_score', 'N/A')}"
+                f"score={score_str}"
             )
             cf_end = time.time()
             log.info(f"Time taken for CF {cf_idx + 1}: {cf_end - cf_start:.2f} seconds")
+
+            # --- Log all diagnostics to MLflow ---
+            _log_comte_diagnostics_to_mlflow(cf_idx, metadata, threshold)
  
         except Exception as e:
             log.error(f"Error generating CF {cf_idx + 1}: {e}")
@@ -918,4 +1001,3 @@ def run_comte(
     log.info(f"--- CoMTE Generation Complete ---")
     
     return final_cfs_raw
-

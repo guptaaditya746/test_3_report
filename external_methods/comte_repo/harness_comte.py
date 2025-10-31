@@ -68,14 +68,20 @@ def main():
                 i += 1  # Move to next potential key
             else:
                 value = unknown_params[i + 1]
-                # Attempt to convert numeric strings to float/int
+                # Attempt to convert to native Python types
                 try:
                     value = int(value)
                 except ValueError:
                     try:
                         value = float(value)
                     except ValueError:
-                        pass  # Keep as string if conversion fails
+                        # Handle booleans and None
+                        if value.lower() == 'true':
+                            value = True
+                        elif value.lower() == 'false':
+                            value = False
+                        elif value.lower() == 'none':
+                            value = None
                 comte_params[key] = value
                 i += 2  # Move past key and value
         else:
