@@ -63,3 +63,25 @@ def calculate_sparsity(query_raw, cfs_list_raw, tol=1e-5):
 
     # Return the average number of features changed
     return np.mean(counts_per_cf)
+
+
+def calculate_diversity(cfs_list_raw):
+    """
+    Calculates the average pairwise distance among the generated counterfactuals.
+    A higher value indicates more diverse counterfactuals.
+    """
+    if cfs_list_raw.size == 0 or len(cfs_list_raw) <= 1:
+        return 0.0  # Diversity is 0 if there are no CFs or only one CF
+
+    # Calculate all pairwise distances between the counterfactuals
+    distances = pairwise_distances(cfs_list_raw, metric="euclidean")
+
+    # We only need the upper triangle of the distance matrix (excluding the diagonal)
+    # to avoid double-counting and self-distances.
+    upper_triangle_indices = np.triu_indices_from(distances, k=1)
+
+    # If there are distances to average, calculate the mean.
+    if len(upper_triangle_indices[0]) > 0:
+        return np.mean(distances[upper_triangle_indices])
+    else:
+        return 0.0

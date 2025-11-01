@@ -1,101 +1,143 @@
 import datetime
 from typing import List, Optional
-
-# TODO https://github.com/e-delaney/Instance-Based_CFE_TSC/blob/main/W-CF/Wachter_Counterfactuals_Multiclass_CBF.ipynb
-# TODO is this working correctly
 import numpy as np
 import torch
 import torch.optim as optim
-from torch import nn
 from torch.autograd import Variable
 
 DECISION_THRESHOLD = 0.5
+
+def compute_loss_numerical(x_np, x_original_np, torch_model, lambda_param, norm):
+    """Compute loss using RAW DECISION FUNCTION, not probabilities."""
+    
+    # Get raw scores (no sigmoid!)
+    x_scaled = torch_model.scaler.transform(x_np.reshape(1, -1))
+    score = torch_model.model.decision_function(x_scaled)[0]
+    threshold = torch_model.threshold
+    
+    # Prediction loss: want score < threshold
+    margin = score - threshold
+    pred_loss = max(0, margin) ** 2
+    
+    # Proximity loss
+    if norm == 1:
+        cost = np.sum(np.abs(x_np - x_original_np))
+    else:
+        cost = np.sum((x_np - x_original_np) ** 2)
+    
+    loss = pred_loss + lambda_param * cost
+    return loss
+
+
+def compute_gradient_numerical(x_np, x_original_np, torch_model, lambda_param, norm, epsilon=None):
+    """
+    Compute numerical gradient using finite differences with adaptive epsilon.
+    """
+    if epsilon is None:
+        # Adaptive: scale epsilon by the magnitude of features
+        feature_magnitude = np.max(np.abs(x_np))
+        epsilon = max(1e-4, feature_magnitude * 1e-5)  # Scale-aware
+    
+    gradient = np.zeros_like(x_np)
+    
+    for i in range(len(x_np)):
+        # Use scaled epsilon for each feature
+        eps_i = epsilon * (1 + np.abs(x_np[i]))
+        
+        # Perturb positively
+        x_plus = x_np.copy()
+        x_plus[i] += eps_i
+        loss_plus = compute_loss_numerical(x_plus, x_original_np, torch_model, lambda_param, norm)
+        
+        # Perturb negatively
+        x_minus = x_np.copy()
+        x_minus[i] -= eps_i
+        loss_minus = compute_loss_numerical(x_minus, x_original_np, torch_model, lambda_param, norm)
+        
+        # Central difference
+        grad_i = (loss_plus - loss_minus) / (2 * eps_i)
+        gradient[i] = grad_i
+    
+    return gradient
 
 
 def wachter_recourse(
     torch_model,
     x: np.ndarray,
-    lr: float = 0.01,
-    lambda_param: float = 0.01,
-    n_iter: int = 1000,
+    lr: float = 0.1,
+    lambda_param: float = 0.001,
+    n_iter: int = 5000,
     t_max_min: float = 1.0,
     norm: int = 1,
-    device: Optional[str] = None,
-) -> np.ndarray:
-    """
-    Generates counterfactual example according to Wachter et.al for input instance x
-    Parameters
-    ----------
-    torch_model: black-box-model to discover
-    x: factual to explain
-
-    lr: learning rate for gradient descent.
-    lambda_param: weight factor for feature_cost.
-    n_iter: maximum number of iteration
-    t_max_min: maximum time of search in minutes.
-    norm: L-norm to calculate cost.
-    device: The torch device to use ('cpu' or 'cuda'). Autodetects if None.
-    Returns
-    -------
-    Counterfactual example as np.ndarray
-    """
-    if device is None:
-        device = "cuda" if torch.cuda.is_available() else "cpu"
-    # returns counterfactual instance
-    torch.manual_seed(0)
-
-    x = torch.from_numpy(x).float().to(device)
-    lamb = torch.tensor(lambda_param).float().to(device)
-    x_new = Variable(x.clone(), requires_grad=True)
-
-    optimizer = optim.Adam([x_new], lr, amsgrad=True)
-    softmax = nn.Softmax(dim=1)
-
-    # For anomaly detection, the target is always the "normal" class (class 0)
-    # We want P(anom) to be < 0.5, which is equivalent to P(normal) > 0.5
-    target_class = 0  # The "normal" class
+) -> tuple:
+    """Fixed Wachter with adaptive epsilon."""
+    
+    if x.ndim == 1:
+        x = x.reshape(1, -1)
+    
+    x_np = x.copy().astype(np.float64)
+    x_new = x_np.copy()
     loss_trace = []
-
+    
     t0 = datetime.datetime.now()
     t_max = datetime.timedelta(minutes=t_max_min)
-
+    
     for it in range(n_iter):
-        optimizer.zero_grad()
-
-        # Prediction loss (hinge loss)
-        # We want to push the probability of the target class (normal) *above* the threshold
-        # Note: torch_model is ProbaModelAdapter. It expects a numpy array and returns a numpy array.
-        # We must convert types back and forth.
-        x_new_np = x_new.cpu().detach().numpy()
-        proba_np = torch_model.predict_proba(x_new_np)
-        f_x_new_proba = torch.from_numpy(proba_np).float().to(device)
-        p_normal = f_x_new_proba[:, target_class]
-        pred_loss = torch.square(
-            torch.maximum(
-                torch.tensor(0.0, device=device), DECISION_THRESHOLD - p_normal
-            )
-        )
-
-        # Proximity loss (L-norm distance from original)
-        cost = torch.dist(x_new, x, norm)
-
-        loss = pred_loss + lamb * cost
-        loss.backward()
-        optimizer.step()
-
-        loss_trace.append(
-            {"iter": it, "loss": loss.item(), "p_anom": 1 - p_normal.item()}
-        )
-
+        # Compute loss
+        x_scaled = torch_model.scaler.transform(x_new.reshape(1, -1))
+        score = torch_model.model.decision_function(x_scaled)[0]
+        threshold = torch_model.threshold
+        
+        margin = score - threshold
+        pred_loss = max(0, margin) ** 2
+        cost = np.sum(np.abs(x_new - x_np)) if norm == 1 else np.sum((x_new - x_np) ** 2)
+        loss = pred_loss + lambda_param * cost
+        
+        # Adaptive epsilon based on feature scale
+        feature_magnitude = np.max(np.abs(x_new))
+        epsilon = max(1e-4, feature_magnitude * 1e-4)  # Larger epsilon!
+        
+        # Compute numerical gradient
+        gradient = np.zeros_like(x_new)
+        for i in range(len(x_new)):
+            eps_i = epsilon * (1 + np.abs(x_new[i]))
+            
+            x_plus = x_new.copy()
+            x_plus[i] += eps_i
+            x_plus_scaled = torch_model.scaler.transform(x_plus.reshape(1, -1))
+            score_plus = torch_model.model.decision_function(x_plus_scaled)[0]
+            margin_plus = score_plus - threshold
+            pred_loss_plus = max(0, margin_plus) ** 2
+            cost_plus = np.sum(np.abs(x_plus - x_np)) if norm == 1 else np.sum((x_plus - x_np) ** 2)
+            loss_plus = pred_loss_plus + lambda_param * cost_plus
+            
+            x_minus = x_new.copy()
+            x_minus[i] -= eps_i
+            x_minus_scaled = torch_model.scaler.transform(x_minus.reshape(1, -1))
+            score_minus = torch_model.model.decision_function(x_minus_scaled)[0]
+            margin_minus = score_minus - threshold
+            pred_loss_minus = max(0, margin_minus) ** 2
+            cost_minus = np.sum(np.abs(x_minus - x_np)) if norm == 1 else np.sum((x_minus - x_np) ** 2)
+            loss_minus = pred_loss_minus + lambda_param * cost_minus
+            
+            gradient[i] = (loss_plus - loss_minus) / (2 * eps_i)
+        
+        grad_norm = np.linalg.norm(gradient)
+        loss_trace.append({"iter": it, "loss": loss, "margin": margin, "grad_norm": grad_norm})
+        
+        if it % 100 == 0 or it < 10:
+            print(f"[DEBUG] Iter {it}: loss={loss:.6f}, margin={margin:.4f}, "
+                  f"grad_norm={grad_norm:.6f}, epsilon={epsilon:.6f}")
+        
         if datetime.datetime.now() - t0 > t_max:
-            print("Timeout - No Counterfactual Explanation Found")
-            return None, None
-
-        if p_normal >= DECISION_THRESHOLD:
-            print(
-                f"Counterfactual Explanation Found after {it+1} iterations (P(normal)={p_normal.item():.4f})"
-            )
-            return x_new.cpu().detach().numpy().squeeze(axis=0), loss_trace
-
-    print("No counterfactual found within n_iter")
-    return x_new.cpu().detach().numpy().squeeze(axis=0), loss_trace
+            return None, loss_trace
+        
+        if margin < 0:
+            print(f"✓ CF found after {it} iterations (margin={margin:.4f})")
+            return x_new.squeeze(), loss_trace
+        
+        # Update
+        x_new = x_new - lr * gradient
+    
+    print("✗ No CF found within n_iter")
+    return x_new.squeeze(), loss_trace

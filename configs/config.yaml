@@ -24,7 +24,7 @@ datasets:
 
 # --- Experiment Setup ---
 datasets_to_run: ["cover", "wine", "optdigits"] # List of datasets to run experiments on "wine", "cover","optdigits","vertebral"
-methods_to_run: ["comte", "eace"]
+methods_to_run: ["wachter"]
 anomaly_indices: [0,1] # Indices from the test set of EACH dataset to explain
 n_cfs_to_generate: 2        # How many CFs to ask for
 
@@ -39,6 +39,7 @@ model_params:
 silo_paths:
   eace: "external_methods/eace_repo/eace_new_venv/bin/python"
   comte: "/home/prims/Projects/del/test_3_report/external_methods/comte_repo/.venv/bin/python"
+  watcher: "/home/prims/Projects/del/test_3_report/external_methods/watcher_repo/.venv/bin/python" # <-- ADD THIS
 
 # --- Method-Specific Hyperparameters ---
 # These are passed to the harness script via the adapter
@@ -92,6 +93,14 @@ method_params:
     estimate_stability: true            # Estimate Lipschitz constant
     stability_eps: 0.5                   # Epsilon ball radius for stability
     stability_n_calls: 20                # Optimization calls for stability
+    
+  watcher:
+    # === Wachter Algorithm Hyperparameters ===
+    # These are passed directly to the wachter_recourse function
+    lr: 0.01
+    lambda_param: 0.1
+    n_iter: 1000
+    norm: 1 # L-norm for proximity loss (1 for L1, 2 for L2)
 
 
 
@@ -268,4 +277,3 @@ method_params:
 #   reg_weight: 0.1
 #   threads: null
 #   estimate_stability: false
-

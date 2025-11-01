@@ -26,7 +26,7 @@ coverage.xml
 *.py,cover
 .hypothesis/
 .pytest_cache/
-
+*.lock
 # Jupyter Notebook checkpoints
 .ipynb_checkpoints
 

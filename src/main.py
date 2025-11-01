@@ -108,22 +108,10 @@ def log_comprehensive_metrics(
         sparsity = metrics.calculate_sparsity(raw_query, raw_cfs)
         metrics_dict["sparsity"] = sparsity
 
-    # Additional metrics if available
-    try:
-        if hasattr(metrics, "calculate_diversity"):
-            diversity = metrics.calculate_diversity(raw_cfs)
-            metrics_dict["diversity"] = diversity
-    except Exception as e:
-        logger.warning(f"Could not calculate diversity: {e}")
-
-    try:
-        if hasattr(metrics, "calculate_robustness"):
-            robustness = metrics.calculate_robustness(
-                env["model"], env["scaler"], raw_cfs
-            )
-            metrics_dict["robustness"] = robustness
-    except Exception as e:
-        logger.warning(f"Could not calculate robustness: {e}")
+    # Newly added diversity metric
+    with ExperimentTimer("diversity_calculation"):
+        diversity = metrics.calculate_diversity(raw_cfs)
+        metrics_dict["diversity"] = diversity
 
     # Log all metrics
     mlflow.log_metrics(metrics_dict)
@@ -137,7 +125,7 @@ def log_comprehensive_metrics(
     mlflow.log_metrics(cf_stats)
 
     logger.info(
-        f"📈 Metrics - Validity: {validity*100:.1f}% | Proximity: {proximity:.4f} | Sparsity: {sparsity:.2f} | Valid CFs: {metrics_dict['n_valid_cfs']}/{len(raw_cfs)}"
+        f"📈 Metrics - Validity: {validity*100:.1f}% | Proximity: {proximity:.4f} | Sparsity: {sparsity:.2f} | Diversity: {diversity:.4f}"
     )
 
     return metrics_dict

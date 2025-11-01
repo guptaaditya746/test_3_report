@@ -1,0 +1,857 @@
+
+======================================================================
+🔬 STARTING COUNTERFACTUAL EXPERIMENT SUITE
+======================================================================
+
+
+--- Loading Environment for Dataset: cover ---
+Loading artifacts from: data
+Calculating threshold for novelty detection setup...
+Calculated threshold as 95th percentile of normal data scores: 1.3885
+✅ Environment Bundle successfully loaded.
+[WachterAdapter]: Preparing to call Wachter Harness for 2 CFs...
+[WachterAdapter]: Running command: /home/prims/Projects/del/test_3_report/external_methods/watcher_repo/.venv/bin/python external_methods/watcher_repo/harness_wachter.py --query tmp/query.npy --model data/model.joblib --scaler data/scaler.joblib --x_train data/x_train.npy --threshold 1.3885259411522193 --output tmp/cfs_out.npy --n_cfs 2 --mlflow_run_id afa4774f2dda4a108f2c8dd0593339d6
+[WachterAdapter]: Harness executed successfully.
+--- Harness STDOUT ---
+[DEBUG] Iter 0: loss=0.043667, margin=0.2090, grad_norm=3.146039, epsilon=0.127000
+[DEBUG] Iter 1: loss=0.049647, margin=0.2208, grad_norm=2.857340, epsilon=0.127000
+[DEBUG] Iter 2: loss=0.135372, margin=0.3657, grad_norm=2.390445, epsilon=0.127000
+[DEBUG] Iter 3: loss=0.341826, margin=0.5827, grad_norm=0.698092, epsilon=0.127000
+[DEBUG] Iter 4: loss=0.413428, margin=0.6410, grad_norm=0.587523, epsilon=0.127000
+[DEBUG] Iter 5: loss=0.481015, margin=0.6916, grad_norm=0.071290, epsilon=0.127000
+[DEBUG] Iter 6: loss=0.472542, margin=0.6855, grad_norm=0.010266, epsilon=0.127000
+[DEBUG] Iter 7: loss=0.471329, margin=0.6846, grad_norm=0.001513, epsilon=0.127000
+[DEBUG] Iter 8: loss=0.471150, margin=0.6845, grad_norm=0.000224, epsilon=0.127000
+[DEBUG] Iter 9: loss=0.471124, margin=0.6845, grad_norm=0.000033, epsilon=0.127000
+[DEBUG] Iter 100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+✗ No CF found within n_iter
+[DEBUG] Iter 0: loss=0.043667, margin=0.2090, grad_norm=3.146039, epsilon=0.127000
+[DEBUG] Iter 1: loss=0.049647, margin=0.2208, grad_norm=2.857340, epsilon=0.127000
+[DEBUG] Iter 2: loss=0.135372, margin=0.3657, grad_norm=2.390445, epsilon=0.127000
+[DEBUG] Iter 3: loss=0.341826, margin=0.5827, grad_norm=0.698092, epsilon=0.127000
+[DEBUG] Iter 4: loss=0.413428, margin=0.6410, grad_norm=0.587523, epsilon=0.127000
+[DEBUG] Iter 5: loss=0.481015, margin=0.6916, grad_norm=0.071290, epsilon=0.127000
+[DEBUG] Iter 6: loss=0.472542, margin=0.6855, grad_norm=0.010266, epsilon=0.127000
+[DEBUG] Iter 7: loss=0.471329, margin=0.6846, grad_norm=0.001513, epsilon=0.127000
+[DEBUG] Iter 8: loss=0.471150, margin=0.6845, grad_norm=0.000224, epsilon=0.127000
+[DEBUG] Iter 9: loss=0.471124, margin=0.6845, grad_norm=0.000033, epsilon=0.127000
+[DEBUG] Iter 100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+✗ No CF found within n_iter
+
+--- Harness STDERR ---
+[Wachter Harness]: Received Wachter params: {}
+[Wachter Harness]: Loading data...
+[Wachter Harness]: Re-opened MLflow run afa4774f2dda4a108f2c8dd0593339d6.
+[Wachter Harness]: Generating 2 counterfactuals...
+[Wachter Harness]: --- Generating CF 1/2 ---
+[Wachter Harness]: Successfully generated CF 1.
+[Wachter Harness]: --- Generating CF 2/2 ---
+[Wachter Harness]: Successfully generated CF 2.
+[Wachter Harness]: Saving results (2 CFs) to tmp/cfs_out.npy
+[Wachter Harness]: Harness finished successfully.
+
+[WachterAdapter]: Loading results from tmp/cfs_out.npy
+[WachterAdapter]: Preparing to call Wachter Harness for 2 CFs...
+[WachterAdapter]: Running command: /home/prims/Projects/del/test_3_report/external_methods/watcher_repo/.venv/bin/python external_methods/watcher_repo/harness_wachter.py --query tmp/query.npy --model data/model.joblib --scaler data/scaler.joblib --x_train data/x_train.npy --threshold 1.3885259411522193 --output tmp/cfs_out.npy --n_cfs 2 --mlflow_run_id 3de93c1d39184851b7cdbfe556bcd887
+[WachterAdapter]: Harness executed successfully.
+--- Harness STDOUT ---
+[DEBUG] Iter 0: loss=0.104153, margin=0.3227, grad_norm=5.926010, epsilon=0.128000
+[DEBUG] Iter 1: loss=0.223876, margin=0.4714, grad_norm=5.345355, epsilon=0.128000
+[DEBUG] Iter 2: loss=0.675237, margin=0.8198, grad_norm=1.819321, epsilon=0.128000
+[DEBUG] Iter 3: loss=0.981414, margin=0.9888, grad_norm=0.011730, epsilon=0.128000
+[DEBUG] Iter 4: loss=0.983381, margin=0.9898, grad_norm=0.000004, epsilon=0.128000
+[DEBUG] Iter 5: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 6: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 7: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 8: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 9: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+✗ No CF found within n_iter
+[DEBUG] Iter 0: loss=0.104153, margin=0.3227, grad_norm=5.926010, epsilon=0.128000
+[DEBUG] Iter 1: loss=0.223876, margin=0.4714, grad_norm=5.345355, epsilon=0.128000
+[DEBUG] Iter 2: loss=0.675237, margin=0.8198, grad_norm=1.819321, epsilon=0.128000
+[DEBUG] Iter 3: loss=0.981414, margin=0.9888, grad_norm=0.011730, epsilon=0.128000
+[DEBUG] Iter 4: loss=0.983381, margin=0.9898, grad_norm=0.000004, epsilon=0.128000
+[DEBUG] Iter 5: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 6: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 7: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 8: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 9: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+✗ No CF found within n_iter
+
+--- Harness STDERR ---
+[Wachter Harness]: Received Wachter params: {}
+[Wachter Harness]: Loading data...
+[Wachter Harness]: Re-opened MLflow run 3de93c1d39184851b7cdbfe556bcd887.
+[Wachter Harness]: Generating 2 counterfactuals...
+[Wachter Harness]: --- Generating CF 1/2 ---
+[Wachter Harness]: Successfully generated CF 1.
+[Wachter Harness]: --- Generating CF 2/2 ---
+[Wachter Harness]: Successfully generated CF 2.
+[Wachter Harness]: Saving results (2 CFs) to tmp/cfs_out.npy
+[Wachter Harness]: Harness finished successfully.
+
+[WachterAdapter]: Loading results from tmp/cfs_out.npy
+
+--- Loading Environment for Dataset: wine ---
+Loading artifacts from: data
+Calculating threshold for novelty detection setup...
+Calculated threshold as 95th percentile of normal data scores: 1.3885
+✅ Environment Bundle successfully loaded.
+[WachterAdapter]: Preparing to call Wachter Harness for 2 CFs...
+[WachterAdapter]: Running command: /home/prims/Projects/del/test_3_report/external_methods/watcher_repo/.venv/bin/python external_methods/watcher_repo/harness_wachter.py --query tmp/query.npy --model data/model.joblib --scaler data/scaler.joblib --x_train data/x_train.npy --threshold 1.3885259411522193 --output tmp/cfs_out.npy --n_cfs 2 --mlflow_run_id 7d7c11032b5544e9ac51c8d489c26c09
+[WachterAdapter]: Harness executed successfully.
+--- Harness STDOUT ---
+[DEBUG] Iter 0: loss=0.043667, margin=0.2090, grad_norm=3.146039, epsilon=0.127000
+[DEBUG] Iter 1: loss=0.049647, margin=0.2208, grad_norm=2.857340, epsilon=0.127000
+[DEBUG] Iter 2: loss=0.135372, margin=0.3657, grad_norm=2.390445, epsilon=0.127000
+[DEBUG] Iter 3: loss=0.341826, margin=0.5827, grad_norm=0.698092, epsilon=0.127000
+[DEBUG] Iter 4: loss=0.413428, margin=0.6410, grad_norm=0.587523, epsilon=0.127000
+[DEBUG] Iter 5: loss=0.481015, margin=0.6916, grad_norm=0.071290, epsilon=0.127000
+[DEBUG] Iter 6: loss=0.472542, margin=0.6855, grad_norm=0.010266, epsilon=0.127000
+[DEBUG] Iter 7: loss=0.471329, margin=0.6846, grad_norm=0.001513, epsilon=0.127000
+[DEBUG] Iter 8: loss=0.471150, margin=0.6845, grad_norm=0.000224, epsilon=0.127000
+[DEBUG] Iter 9: loss=0.471124, margin=0.6845, grad_norm=0.000033, epsilon=0.127000
+[DEBUG] Iter 100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+✗ No CF found within n_iter
+[DEBUG] Iter 0: loss=0.043667, margin=0.2090, grad_norm=3.146039, epsilon=0.127000
+[DEBUG] Iter 1: loss=0.049647, margin=0.2208, grad_norm=2.857340, epsilon=0.127000
+[DEBUG] Iter 2: loss=0.135372, margin=0.3657, grad_norm=2.390445, epsilon=0.127000
+[DEBUG] Iter 3: loss=0.341826, margin=0.5827, grad_norm=0.698092, epsilon=0.127000
+[DEBUG] Iter 4: loss=0.413428, margin=0.6410, grad_norm=0.587523, epsilon=0.127000
+[DEBUG] Iter 5: loss=0.481015, margin=0.6916, grad_norm=0.071290, epsilon=0.127000
+[DEBUG] Iter 6: loss=0.472542, margin=0.6855, grad_norm=0.010266, epsilon=0.127000
+[DEBUG] Iter 7: loss=0.471329, margin=0.6846, grad_norm=0.001513, epsilon=0.127000
+[DEBUG] Iter 8: loss=0.471150, margin=0.6845, grad_norm=0.000224, epsilon=0.127000
+[DEBUG] Iter 9: loss=0.471124, margin=0.6845, grad_norm=0.000033, epsilon=0.127000
+[DEBUG] Iter 100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+✗ No CF found within n_iter
+
+--- Harness STDERR ---
+[Wachter Harness]: Received Wachter params: {}
+[Wachter Harness]: Loading data...
+[Wachter Harness]: Re-opened MLflow run 7d7c11032b5544e9ac51c8d489c26c09.
+[Wachter Harness]: Generating 2 counterfactuals...
+[Wachter Harness]: --- Generating CF 1/2 ---
+[Wachter Harness]: Successfully generated CF 1.
+[Wachter Harness]: --- Generating CF 2/2 ---
+[Wachter Harness]: Successfully generated CF 2.
+[Wachter Harness]: Saving results (2 CFs) to tmp/cfs_out.npy
+[Wachter Harness]: Harness finished successfully.
+
+[WachterAdapter]: Loading results from tmp/cfs_out.npy
+[WachterAdapter]: Preparing to call Wachter Harness for 2 CFs...
+[WachterAdapter]: Running command: /home/prims/Projects/del/test_3_report/external_methods/watcher_repo/.venv/bin/python external_methods/watcher_repo/harness_wachter.py --query tmp/query.npy --model data/model.joblib --scaler data/scaler.joblib --x_train data/x_train.npy --threshold 1.3885259411522193 --output tmp/cfs_out.npy --n_cfs 2 --mlflow_run_id 73a5ea4bdefe42dab38a8aac9970cba4
+[WachterAdapter]: Harness executed successfully.
+--- Harness STDOUT ---
+[DEBUG] Iter 0: loss=0.104153, margin=0.3227, grad_norm=5.926010, epsilon=0.128000
+[DEBUG] Iter 1: loss=0.223876, margin=0.4714, grad_norm=5.345355, epsilon=0.128000
+[DEBUG] Iter 2: loss=0.675237, margin=0.8198, grad_norm=1.819321, epsilon=0.128000
+[DEBUG] Iter 3: loss=0.981414, margin=0.9888, grad_norm=0.011730, epsilon=0.128000
+[DEBUG] Iter 4: loss=0.983381, margin=0.9898, grad_norm=0.000004, epsilon=0.128000
+[DEBUG] Iter 5: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 6: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 7: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 8: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 9: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+✗ No CF found within n_iter
+[DEBUG] Iter 0: loss=0.104153, margin=0.3227, grad_norm=5.926010, epsilon=0.128000
+[DEBUG] Iter 1: loss=0.223876, margin=0.4714, grad_norm=5.345355, epsilon=0.128000
+[DEBUG] Iter 2: loss=0.675237, margin=0.8198, grad_norm=1.819321, epsilon=0.128000
+[DEBUG] Iter 3: loss=0.981414, margin=0.9888, grad_norm=0.011730, epsilon=0.128000
+[DEBUG] Iter 4: loss=0.983381, margin=0.9898, grad_norm=0.000004, epsilon=0.128000
+[DEBUG] Iter 5: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 6: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 7: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 8: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 9: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+✗ No CF found within n_iter
+
+--- Harness STDERR ---
+[Wachter Harness]: Received Wachter params: {}
+[Wachter Harness]: Loading data...
+[Wachter Harness]: Re-opened MLflow run 73a5ea4bdefe42dab38a8aac9970cba4.
+[Wachter Harness]: Generating 2 counterfactuals...
+[Wachter Harness]: --- Generating CF 1/2 ---
+[Wachter Harness]: Successfully generated CF 1.
+[Wachter Harness]: --- Generating CF 2/2 ---
+[Wachter Harness]: Successfully generated CF 2.
+[Wachter Harness]: Saving results (2 CFs) to tmp/cfs_out.npy
+[Wachter Harness]: Harness finished successfully.
+
+[WachterAdapter]: Loading results from tmp/cfs_out.npy
+
+--- Loading Environment for Dataset: optdigits ---
+Loading artifacts from: data
+Calculating threshold for novelty detection setup...
+Calculated threshold as 95th percentile of normal data scores: 1.3885
+✅ Environment Bundle successfully loaded.
+[WachterAdapter]: Preparing to call Wachter Harness for 2 CFs...
+[WachterAdapter]: Running command: /home/prims/Projects/del/test_3_report/external_methods/watcher_repo/.venv/bin/python external_methods/watcher_repo/harness_wachter.py --query tmp/query.npy --model data/model.joblib --scaler data/scaler.joblib --x_train data/x_train.npy --threshold 1.3885259411522193 --output tmp/cfs_out.npy --n_cfs 2 --mlflow_run_id a16d26987d1e437fbc63c60151cbddf0
+[WachterAdapter]: Harness executed successfully.
+--- Harness STDOUT ---
+[DEBUG] Iter 0: loss=0.043667, margin=0.2090, grad_norm=3.146039, epsilon=0.127000
+[DEBUG] Iter 1: loss=0.049647, margin=0.2208, grad_norm=2.857340, epsilon=0.127000
+[DEBUG] Iter 2: loss=0.135372, margin=0.3657, grad_norm=2.390445, epsilon=0.127000
+[DEBUG] Iter 3: loss=0.341826, margin=0.5827, grad_norm=0.698092, epsilon=0.127000
+[DEBUG] Iter 4: loss=0.413428, margin=0.6410, grad_norm=0.587523, epsilon=0.127000
+[DEBUG] Iter 5: loss=0.481015, margin=0.6916, grad_norm=0.071290, epsilon=0.127000
+[DEBUG] Iter 6: loss=0.472542, margin=0.6855, grad_norm=0.010266, epsilon=0.127000
+[DEBUG] Iter 7: loss=0.471329, margin=0.6846, grad_norm=0.001513, epsilon=0.127000
+[DEBUG] Iter 8: loss=0.471150, margin=0.6845, grad_norm=0.000224, epsilon=0.127000
+[DEBUG] Iter 9: loss=0.471124, margin=0.6845, grad_norm=0.000033, epsilon=0.127000
+[DEBUG] Iter 100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+✗ No CF found within n_iter
+[DEBUG] Iter 0: loss=0.043667, margin=0.2090, grad_norm=3.146039, epsilon=0.127000
+[DEBUG] Iter 1: loss=0.049647, margin=0.2208, grad_norm=2.857340, epsilon=0.127000
+[DEBUG] Iter 2: loss=0.135372, margin=0.3657, grad_norm=2.390445, epsilon=0.127000
+[DEBUG] Iter 3: loss=0.341826, margin=0.5827, grad_norm=0.698092, epsilon=0.127000
+[DEBUG] Iter 4: loss=0.413428, margin=0.6410, grad_norm=0.587523, epsilon=0.127000
+[DEBUG] Iter 5: loss=0.481015, margin=0.6916, grad_norm=0.071290, epsilon=0.127000
+[DEBUG] Iter 6: loss=0.472542, margin=0.6855, grad_norm=0.010266, epsilon=0.127000
+[DEBUG] Iter 7: loss=0.471329, margin=0.6846, grad_norm=0.001513, epsilon=0.127000
+[DEBUG] Iter 8: loss=0.471150, margin=0.6845, grad_norm=0.000224, epsilon=0.127000
+[DEBUG] Iter 9: loss=0.471124, margin=0.6845, grad_norm=0.000033, epsilon=0.127000
+[DEBUG] Iter 100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 1900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 2900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 3900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4000: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4100: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4200: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4300: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4400: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4500: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4600: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4700: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4800: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+[DEBUG] Iter 4900: loss=0.471119, margin=0.6845, grad_norm=0.000000, epsilon=0.127000
+✗ No CF found within n_iter
+
+--- Harness STDERR ---
+[Wachter Harness]: Received Wachter params: {}
+[Wachter Harness]: Loading data...
+[Wachter Harness]: Re-opened MLflow run a16d26987d1e437fbc63c60151cbddf0.
+[Wachter Harness]: Generating 2 counterfactuals...
+[Wachter Harness]: --- Generating CF 1/2 ---
+[Wachter Harness]: Successfully generated CF 1.
+[Wachter Harness]: --- Generating CF 2/2 ---
+[Wachter Harness]: Successfully generated CF 2.
+[Wachter Harness]: Saving results (2 CFs) to tmp/cfs_out.npy
+[Wachter Harness]: Harness finished successfully.
+
+[WachterAdapter]: Loading results from tmp/cfs_out.npy
+[WachterAdapter]: Preparing to call Wachter Harness for 2 CFs...
+[WachterAdapter]: Running command: /home/prims/Projects/del/test_3_report/external_methods/watcher_repo/.venv/bin/python external_methods/watcher_repo/harness_wachter.py --query tmp/query.npy --model data/model.joblib --scaler data/scaler.joblib --x_train data/x_train.npy --threshold 1.3885259411522193 --output tmp/cfs_out.npy --n_cfs 2 --mlflow_run_id 46ac60f17ade4e8695d7ad15e5d0a017
+[WachterAdapter]: Harness executed successfully.
+--- Harness STDOUT ---
+[DEBUG] Iter 0: loss=0.104153, margin=0.3227, grad_norm=5.926010, epsilon=0.128000
+[DEBUG] Iter 1: loss=0.223876, margin=0.4714, grad_norm=5.345355, epsilon=0.128000
+[DEBUG] Iter 2: loss=0.675237, margin=0.8198, grad_norm=1.819321, epsilon=0.128000
+[DEBUG] Iter 3: loss=0.981414, margin=0.9888, grad_norm=0.011730, epsilon=0.128000
+[DEBUG] Iter 4: loss=0.983381, margin=0.9898, grad_norm=0.000004, epsilon=0.128000
+[DEBUG] Iter 5: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 6: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 7: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 8: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 9: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+✗ No CF found within n_iter
+[DEBUG] Iter 0: loss=0.104153, margin=0.3227, grad_norm=5.926010, epsilon=0.128000
+[DEBUG] Iter 1: loss=0.223876, margin=0.4714, grad_norm=5.345355, epsilon=0.128000
+[DEBUG] Iter 2: loss=0.675237, margin=0.8198, grad_norm=1.819321, epsilon=0.128000
+[DEBUG] Iter 3: loss=0.981414, margin=0.9888, grad_norm=0.011730, epsilon=0.128000
+[DEBUG] Iter 4: loss=0.983381, margin=0.9898, grad_norm=0.000004, epsilon=0.128000
+[DEBUG] Iter 5: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 6: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 7: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 8: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 9: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 1900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 2900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 3900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4000: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4100: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4200: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4300: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4400: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4500: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4600: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4700: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4800: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+[DEBUG] Iter 4900: loss=0.983382, margin=0.9898, grad_norm=0.000000, epsilon=0.128000
+✗ No CF found within n_iter
+
+--- Harness STDERR ---
+[Wachter Harness]: Received Wachter params: {}
+[Wachter Harness]: Loading data...
+[Wachter Harness]: Re-opened MLflow run 46ac60f17ade4e8695d7ad15e5d0a017.
+[Wachter Harness]: Generating 2 counterfactuals...
+[Wachter Harness]: --- Generating CF 1/2 ---
+[Wachter Harness]: Successfully generated CF 1.
+[Wachter Harness]: --- Generating CF 2/2 ---
+[Wachter Harness]: Successfully generated CF 2.
+[Wachter Harness]: Saving results (2 CFs) to tmp/cfs_out.npy
+[Wachter Harness]: Harness finished successfully.
+
+[WachterAdapter]: Loading results from tmp/cfs_out.npy
+
+======================================================================
+✅ EXPERIMENT SUITE COMPLETE
+======================================================================
+======================================================================
+
