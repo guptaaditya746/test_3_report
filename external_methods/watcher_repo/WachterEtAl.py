@@ -141,3 +141,93 @@ def wachter_recourse(
     
     print("✗ No CF found within n_iter")
     return x_new.squeeze(), loss_trace
+
+
+from scipy.optimize import minimize
+
+def objective(x_flat, x_original, torch_model, lambda_param):
+    """Loss function for scipy.optimize"""
+    x_new = x_flat.reshape(1, -1)
+    x_scaled = torch_model.scaler.transform(x_new)
+    score = torch_model.model.decision_function(x_scaled)[0]
+    threshold = torch_model.threshold
+    
+    margin = score - threshold
+    pred_loss = max(0, margin) ** 2
+    cost = np.sum(np.abs(x_new - x_original))
+    
+    return pred_loss + lambda_param * cost
+
+def wachter_recourse_gradient_free(
+    torch_model,
+    x: np.ndarray,
+    lambda_param: float = 0.001,
+    max_iter: int = 1000,
+) -> tuple:
+    """Wachter using gradient-free optimization."""
+    
+    if x.ndim == 1:
+        x = x.reshape(1, -1)
+    
+    x_np = x.copy().flatten()
+    
+    # Use Nelder-Mead (simplex method) - no gradients needed!
+    result = minimize(
+        objective,
+        x_np,
+        args=(x.reshape(1, -1), torch_model, lambda_param),
+        method='Nelder-Mead',
+        options={'maxiter': max_iter, 'disp': True}
+    )
+    
+    x_final = result.x.reshape(1, -1)
+    
+    # Check if valid
+    x_scaled = torch_model.scaler.transform(x_final)
+    score = torch_model.model.decision_function(x_scaled)[0]
+    margin = score - torch_model.threshold
+    
+    print(f"Final margin: {margin:.4f}, iterations: {result.nit}")
+    
+    if margin < 0:
+        print("✓ Valid CF found")
+        return x_final.squeeze(), []
+    else:
+        print("✗ No valid CF found")
+        return x_final.squeeze(), []
+
+from scipy.optimize import differential_evolution
+
+def wachter_recourse_genetic(
+    torch_model,
+    x: np.ndarray,
+    lambda_param: float = 0.001,
+    max_iter: int = 1000,
+) -> tuple:
+    """Wachter using genetic algorithm."""
+    
+    if x.ndim == 1:
+        x = x.reshape(1, -1)
+    
+    # Define bounds (allow 20% deviation from original)
+    bounds = [(x[0, i] * 0.8, x[0, i] * 1.2) for i in range(x.shape[1])]
+    
+    result = differential_evolution(
+        objective,
+        bounds,
+        args=(x, torch_model, lambda_param),
+        maxiter=max_iter,
+        disp=True,
+        seed=42
+    )
+    
+    x_final = result.x.reshape(1, -1)
+    
+    # Check validity
+    x_scaled = torch_model.scaler.transform(x_final)
+    score = torch_model.model.decision_function(x_scaled)[0]
+    margin = score - torch_model.threshold
+    
+    print(f"Final margin: {margin:.4f}")
+    
+    return x_final.squeeze(), []

@@ -4,7 +4,7 @@ import numpy as np
 import mlflow
 import logging
 import torch
-from WachterEtAl import wachter_recourse
+from WachterEtAl import wachter_recourse, wachter_recourse_gradient_free, wachter_recourse_genetic
 
 # Basic logging setup for the harness
 logging.basicConfig(level=logging.INFO, format="[Wachter Harness]: %(message)s")
@@ -124,7 +124,7 @@ def main():
             try:
                 # Call the actual Wachter logic
                 # It expects a (1, n_features) array
-                counterfactual_raw, _ = wachter_recourse(
+                counterfactual_raw, _ = wachter_recourse_genetic(
                     torch_model=model_adapter,
                     x=query_raw,
                     **wachter_params
